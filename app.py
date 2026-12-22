@@ -60,7 +60,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 3. KONEKSI GOOGLE SHEETS (CACHE 5 MENIT)
+# 3. KONEKSI GOOGLE SHEETS (AUTO-UPDATE 1 MENIT)
 # ==========================================
 @st.cache_resource
 def get_gspread_client():
@@ -73,14 +73,39 @@ def get_gspread_client():
     )
     return gspread.authorize(creds)
 
-@st.cache_data(ttl=300)
-def read_gsheet(sheet_id, tab_name):
+@st.cache_data(ttl=60)
+def read_gsheet(sheet_id, tab_names):
     client = get_gspread_client()
-    ws = client.open_by_key(sheet_id).worksheet(tab_name)
+    sh = client.open_by_key(sheet_id)
+    ws = None
+    if isinstance(tab_names, str):
+        tab_names = [tab_names]
+    for name in tab_names:
+        try:
+            ws = sh.worksheet(name)
+            break
+        except gspread.WorksheetNotFound:
+            continue
+    if ws is None:
+        ws = sh.get_worksheet(0)
+
     data = ws.get_all_values()
     if not data:
         return pd.DataFrame()
-    return pd.DataFrame(data[1:], columns=data[0])
+
+    # Rapikan header kosong / duplikat agar tidak error
+    cols = []
+    seen = {}
+    for i, c in enumerate(data[0]):
+        name = c.strip() if c.strip() != "" else f"Kolom_{i+1}"
+        if name in seen:
+            seen[name] += 1
+            name = f"{name}_{seen[name]}"
+        else:
+            seen[name] = 0
+        cols.append(name)
+
+    return pd.DataFrame(data[1:], columns=cols)
 
 def clean_num(series):
     """Membersihkan format angka (titik ribuan Indonesia / koma) menjadi float."""
@@ -104,9 +129,13 @@ def fmt_id(val):
     return f"{val:,.0f}".replace(",", ".")
 
 def process_darat():
-    df = read_gsheet(SHEET_DARAT_ID, "Form Responses 1")
-    df["dt"] = pd.to_datetime(df.get("Tanggal", pd.Series(dtype=str)), dayfirst=True, errors="coerce").fillna(
-        pd.to_datetime(df.get("Timestamp", pd.Series(dtype=str)), dayfirst=True, errors="coerce")
+    df = read_gsheet(SHEET_DARAT_ID, ["Form Responses 1", "Form_Responses1"])
+    # format="mixed" agar bisa membaca tanggal dengan jam maupun tanpa jam
+    df["dt"] = pd.to_datetime(
+        df.get("Timestamp", pd.Series(dtype=str)),
+        dayfirst=True,
+        format="mixed",
+        errors="coerce"
     )
     df = df.dropna(subset=["dt"]).copy()
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
@@ -120,22 +149,32 @@ def process_darat():
     return daily, loc
 
 def process_laut():
-    df = read_gsheet(SHEET_LAUT_ID, "Data Manifes")
-    df["dt"] = pd.to_datetime(df["Timestamp"], dayfirst=True, errors="coerce")
+    df = read_gsheet(SHEET_LAUT_ID, ["Data Manifes"])
+    df["dt"] = pd.to_datetime(
+        df["Timestamp"],
+        dayfirst=True,
+        format="mixed",
+        errors="coerce"
+    )
     df = df.dropna(subset=["dt"]).copy()
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
     df = df.dropna(subset=["Periode"]).copy()
     df["H"] = df["H"].astype(int)
     df["Total"] = clean_num(df["JUMLAH PENUMPANG"])
-    df["Datang"] = clean_num(df["KEDATANGAN BALOHAN"])
-    df["Berangkat"] = clean_num(df["KEBERANGKATAN BALOHAN"])
+    df["Datang"] = clean_num(df["KEDATANGAN BALOHAN"]) if "KEDATANGAN BALOHAN" in df.columns else 0
+    df["Berangkat"] = clean_num(df["KEBERANGKATAN BALOHAN"]) if "KEBERANGKATAN BALOHAN" in df.columns else 0
     daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
     loc = df.groupby(["Periode", "NAMA KAPAL"], as_index=False)["Total"].sum()
     return daily, loc
 
 def process_tol():
-    df = read_gsheet(SHEET_TOL_ID, "Form Responses 1")
-    df["dt"] = pd.to_datetime(df["Cap waktu"], dayfirst=True, errors="coerce")
+    df = read_gsheet(SHEET_TOL_ID, ["Form_Responses1", "Form Responses 1"])
+    df["dt"] = pd.to_datetime(
+        df["Cap waktu"],
+        dayfirst=True,
+        format="mixed",
+        errors="coerce"
+    )
     df = df.dropna(subset=["dt"]).copy()
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
     df = df.dropna(subset=["Periode"]).copy()
@@ -157,7 +196,7 @@ def process_tol():
 # Load semua data dari Google Sheets
 with st.sidebar:
     st.markdown("### 🔄 Status Koneksi")
-    st.success("Terhubung ke Google Sheets (Real-Time)")
+    st.success("Terhubung ke Google Sheets (Auto-update tiap 1 menit)")
     if st.button("🔄 Refresh Data Sekarang"):
         st.cache_data.clear()
         st.rerun()
