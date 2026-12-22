@@ -66,10 +66,6 @@ st.markdown("""
         background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px;
         padding: 16px 20px; margin-bottom: 16px; color: #1e3a8a;
     }
-    .admin-banner {
-        background: #1e293b; color: #f8fafc; padding: 14px 20px; border-radius: 12px;
-        margin-bottom: 16px; border-left: 6px solid #f59e0b;
-    }
     .contact-card {
         background: white; border-radius: 12px; padding: 14px 16px;
         border: 1px solid #e2e8f0; text-align: center;
@@ -91,7 +87,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==========================================
-# 3. KONEKSI GOOGLE SHEETS (AUTO-REFRESH 1 MENIT)
+# 3. KONEKSI GOOGLE SHEETS (AUTO-UPDATE 30 DETIK)
 # ==========================================
 @st.cache_resource
 def get_gspread_client():
@@ -104,14 +100,36 @@ def get_gspread_client():
     )
     return gspread.authorize(creds)
 
-@st.cache_data(ttl=60)
-def read_gsheet(sheet_id, tab_name):
+@st.cache_data(ttl=30)
+def read_gsheet(sheet_id, tab_names):
     client = get_gspread_client()
-    ws = client.open_by_key(sheet_id).worksheet(tab_name)
+    sh = client.open_by_key(sheet_id)
+    ws = None
+    if isinstance(tab_names, str):
+        tab_names = [tab_names]
+    for name in tab_names:
+        try:
+            ws = sh.worksheet(name)
+            break
+        except gspread.WorksheetNotFound:
+            continue
+    if ws is None:
+        ws = sh.get_worksheet(0)
     data = ws.get_all_values()
     if not data:
         return pd.DataFrame()
-    return pd.DataFrame(data[1:], columns=data[0])
+
+    cols = []
+    seen = {}
+    for i, c in enumerate(data[0]):
+        name = c.strip() if c.strip() != "" else f"Kolom_{i+1}"
+        if name in seen:
+            seen[name] += 1
+            name = f"{name}_{seen[name]}"
+        else:
+            seen[name] = 0
+        cols.append(name)
+    return pd.DataFrame(data[1:], columns=cols)
 
 def clean_num(series):
     s = series.astype(str).str.strip().str.replace(".", "", regex=False).str.replace(",", ".", regex=False)
@@ -134,11 +152,10 @@ def fmt_id(val):
     return f"{val:,.0f}".replace(",", ".")
 
 def process_darat():
-    raw = read_gsheet(SHEET_DARAT_ID, "Form Responses 1")
-    raw["dt"] = pd.to_datetime(raw.get("Tanggal", pd.Series(dtype=str)), dayfirst=True, errors="coerce").fillna(
-        pd.to_datetime(raw.get("Timestamp", pd.Series(dtype=str)), dayfirst=True, errors="coerce")
-    )
-    df = raw.dropna(subset=["dt"]).copy()
+    df = read_gsheet(SHEET_DARAT_ID, ["Form Responses 1", "Form_Responses1"])
+    # Prioritaskan kolom Timestamp agar data baru 2026 langsung terbaca
+    df["dt"] = pd.to_datetime(df.get("Timestamp", pd.Series(dtype=str)), dayfirst=True, errors="coerce")
+    df = df.dropna(subset=["dt"]).copy()
     last_dt = df["dt"].max() if not df.empty else None
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
     df = df.dropna(subset=["Periode"]).copy()
@@ -148,27 +165,27 @@ def process_darat():
     df["Total"] = df["Berangkat"] + df["Datang"]
     daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
     loc = df.groupby(["Periode", "Lokasi Terminal"], as_index=False)["Total"].sum()
-    return daily, loc, last_dt, raw
+    return daily, loc, last_dt
 
 def process_laut():
-    raw = read_gsheet(SHEET_LAUT_ID, "Data Manifes")
-    raw["dt"] = pd.to_datetime(raw["Timestamp"], dayfirst=True, errors="coerce")
-    df = raw.dropna(subset=["dt"]).copy()
+    df = read_gsheet(SHEET_LAUT_ID, ["Data Manifes"])
+    df["dt"] = pd.to_datetime(df["Timestamp"], dayfirst=True, errors="coerce")
+    df = df.dropna(subset=["dt"]).copy()
     last_dt = df["dt"].max() if not df.empty else None
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
     df = df.dropna(subset=["Periode"]).copy()
     df["H"] = df["H"].astype(int)
     df["Total"] = clean_num(df["JUMLAH PENUMPANG"])
-    df["Datang"] = clean_num(df["KEDATANGAN BALOHAN"])
-    df["Berangkat"] = clean_num(df["KEBERANGKATAN BALOHAN"])
+    df["Datang"] = clean_num(df["KEDATANGAN BALOHAN"]) if "KEDATANGAN BALOHAN" in df.columns else 0
+    df["Berangkat"] = clean_num(df["KEBERANGKATAN BALOHAN"]) if "KEBERANGKATAN BALOHAN" in df.columns else 0
     daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
     loc = df.groupby(["Periode", "NAMA KAPAL"], as_index=False)["Total"].sum()
-    return daily, loc, last_dt, raw
+    return daily, loc, last_dt
 
 def process_tol():
-    raw = read_gsheet(SHEET_TOL_ID, "Form Responses 1")
-    raw["dt"] = pd.to_datetime(raw["Cap waktu"], dayfirst=True, errors="coerce")
-    df = raw.dropna(subset=["dt"]).copy()
+    df = read_gsheet(SHEET_TOL_ID, ["Form_Responses1", "Form Responses 1"])
+    df["dt"] = pd.to_datetime(df["Cap waktu"], dayfirst=True, errors="coerce")
+    df = df.dropna(subset=["dt"]).copy()
     last_dt = df["dt"].max() if not df.empty else None
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
     df = df.dropna(subset=["Periode"]).copy()
@@ -185,117 +202,21 @@ def process_tol():
         s["Periode"] = p
         loc_list.append(s)
     loc = pd.concat(loc_list, ignore_index=True) if loc_list else pd.DataFrame(columns=["Periode", "Gerbang", "Total"])
-    return daily, loc, last_dt, raw
-
-# ==========================================
-# 4. SIDEBAR & LOGIN ADMIN DISHUB
-# ==========================================
-if "is_admin" not in st.session_state:
-    st.session_state.is_admin = False
+    return daily, loc, last_dt
 
 with st.sidebar:
     st.markdown("### ℹ️ Tentang Dashboard")
-    st.caption("Data tersinkronisasi otomatis setiap 1 menit langsung dari Google Sheets Dishub Aceh.")
-    if st.button("🔄 Perbarui Data Sekarang"):
+    st.caption("Data tersinkronisasi otomatis setiap 30 detik langsung dari Google Sheets Dishub Aceh.")
+    if st.button("🔄 Refresh Data Sekarang"):
         st.cache_data.clear()
         st.rerun()
 
-    st.markdown("---")
-    st.markdown("### 🔐 Akses Admin Dishub")
-    if not st.session_state.is_admin:
-        with st.form("login_admin"):
-            pwd = st.text_input("Password Admin", type="password", placeholder="Masukkan password...")
-            submit = st.form_submit_button("Masuk Mode Admin")
-            if submit:
-                secret_pwd = st.secrets.get("admin_password", "")
-                if secret_pwd and pwd == secret_pwd:
-                    st.session_state.is_admin = True
-                    st.rerun()
-                else:
-                    st.error("Password salah atau belum diatur di Secrets.")
-    else:
-        st.success("Anda masuk sebagai **Admin Dishub**")
-        if st.button("Keluar Mode Admin"):
-            st.session_state.is_admin = False
-            st.rerun()
-
-darat_daily, darat_loc, darat_last, darat_raw = process_darat()
-laut_daily, laut_loc, laut_last, laut_raw = process_laut()
-tol_daily, tol_loc, tol_last, tol_raw = process_tol()
+darat_daily, darat_loc, darat_last = process_darat()
+laut_daily, laut_loc, laut_last = process_laut()
+tol_daily, tol_loc, tol_last = process_tol()
 
 # ==========================================
-# 5. MODE ADMIN: PANEL FILTER DETAIL & RAW DATA
-# ==========================================
-if st.session_state.is_admin:
-    st.markdown("""
-    <div class="admin-banner">
-        <div style="font-size:18px; font-weight:800;">🛠️ Panel Khusus Admin Dishub Aceh</div>
-        <div style="font-size:13px; opacity:0.85;">Filter detail tanggal, sumber Google Sheet, dan unduh data mentah (tidak terlihat oleh masyarakat umum).</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    with st.expander("🔍 Buka Filter Detail Data & Tabel Mentah", expanded=True):
-        c_s1, c_s2 = st.columns([1.2, 1.8])
-        with c_s1:
-            pilihan_sheet = st.selectbox(
-                "Pilih Sumber Sheet:",
-                [
-                    "Moda Darat — Form Responses 1",
-                    "Moda Laut — Data Manifes",
-                    "Tol Sibanceh — Form Responses 1"
-                ]
-            )
-        if "Darat" in pilihan_sheet:
-            df_admin_raw = darat_raw.copy()
-            filter_col = "Lokasi Terminal"
-        elif "Laut" in pilihan_sheet:
-            df_admin_raw = laut_raw.copy()
-            filter_col = "NAMA KAPAL"
-        else:
-            df_admin_raw = tol_raw.copy()
-            filter_col = None
-
-        df_admin_valid = df_admin_raw.dropna(subset=["dt"]).copy()
-        min_d = df_admin_valid["dt"].min().date() if not df_admin_valid.empty else pd.Timestamp.today().date()
-        max_d = df_admin_valid["dt"].max().date() if not df_admin_valid.empty else pd.Timestamp.today().date()
-
-        with c_s2:
-            tgl_range = st.date_input(
-                "Filter Rentang Tanggal (Bebas):",
-                value=(min_d, max_d),
-                min_value=min_d,
-                max_value=max_d
-            )
-
-        if len(tgl_range) == 2:
-            start_d, end_d = tgl_range
-            df_filtered = df_admin_valid[
-                (df_admin_valid["dt"].dt.date >= start_d) & (df_admin_valid["dt"].dt.date <= end_d)
-            ].copy()
-        else:
-            df_filtered = df_admin_valid.copy()
-
-        if filter_col and filter_col in df_filtered.columns:
-            opsi_lok = sorted(df_filtered[filter_col].dropna().unique().tolist())
-            pilih_lok = st.multiselect(f"Filter {filter_col}:", opsi_lok, default=[])
-            if pilih_lok:
-                df_filtered = df_filtered[df_filtered[filter_col].isin(pilih_lok)]
-
-        st.caption(f"Menampilkan **{len(df_filtered)}** baris data.")
-        df_show = df_filtered.drop(columns=["dt"], errors="ignore")
-        st.dataframe(df_show, use_container_width=True, height=280)
-
-        csv_admin = df_show.to_csv(index=False).encode("utf-8")
-        st.download_button(
-            label="⬇️ Download Hasil Filter (CSV)",
-            data=csv_admin,
-            file_name=f"admin_{pilihan_sheet.split()[1].lower()}.csv",
-            mime="text/csv"
-        )
-    st.markdown("---")
-
-# ==========================================
-# 6. TAMPILAN UTAMA (MASYARAKAT UMUM & ADMIN)
+# 4. PILIH MODA & PERIODE
 # ==========================================
 col_m, col_p = st.columns([2.2, 1])
 with col_m:
@@ -365,7 +286,9 @@ def get_dot(val, avg):
 if "selected_h" not in st.session_state:
     st.session_state.selected_h = None
 
-# Status Kepadatan
+# ==========================================
+# 5. INDIKATOR STATUS KEPADATAN
+# ==========================================
 if st.session_state.selected_h is not None and st.session_state.selected_h in h_val_map:
     fokus_h = format_h(st.session_state.selected_h)
     fokus_val = h_val_map[st.session_state.selected_h]
@@ -401,7 +324,9 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# KPI Cards
+# ==========================================
+# 6. KARTU RINGKASAN UTAMA (KPI)
+# ==========================================
 max_row = df_utama.sort_values("Total", ascending=False).head(1) if not df_utama.empty else pd.DataFrame()
 puncak_h = format_h(int(max_row["H"].values[0])) if not max_row.empty else "-"
 puncak_val = max_row["Total"].values[0] if not max_row.empty else 0
@@ -453,7 +378,9 @@ with c4:
     </div>
     """, unsafe_allow_html=True)
 
-# Ringkasan & Tips
+# ==========================================
+# 7. RINGKASAN & TIPS
+# ==========================================
 if not df_loc.empty and p_utama:
     puncak_banding_text = ""
     if p_banding:
@@ -471,7 +398,9 @@ if not df_loc.empty and p_utama:
     </div>
     """, unsafe_allow_html=True)
 
-# Kalender & Grafik Tren
+# ==========================================
+# 8. KALENDER & GRAFIK TREN
+# ==========================================
 st.markdown("""
 <div class="chart-box">
     <div class="chart-title">📅 Kalender Kepadatan & Tren Harian (Klik Tanggal untuk Sorot)</div>
@@ -524,7 +453,9 @@ fig.update_layout(
 st.plotly_chart(fig, use_container_width=True)
 st.markdown("</div>", unsafe_allow_html=True)
 
-# Breakdown & Berangkat vs Datang
+# ==========================================
+# 9. BREAKDOWN & BERANGKAT VS DATANG
+# ==========================================
 col_l, col_r = st.columns(2)
 with col_l:
     st.markdown(f'<div class="chart-box"><div class="chart-title">📍 {loc_title} ({p_utama})</div>', unsafe_allow_html=True)
@@ -569,7 +500,9 @@ with col_r:
             st.dataframe(t_show[["Hari", "Jumlah Kendaraan"]], use_container_width=True, height=330, hide_index=True)
         st.markdown("</div>", unsafe_allow_html=True)
 
-# Kontak Darurat
+# ==========================================
+# 10. KONTAK DARURAT
+# ==========================================
 st.markdown("### ☎️ Layanan Darurat & Informasi Perjalanan")
 k1, k2, k3, k4 = st.columns(4)
 with k1:
