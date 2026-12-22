@@ -11,8 +11,7 @@ from google.oauth2.service_account import Credentials
 st.set_page_config(
     page_title="Dashboard Nataru — Dishub Aceh",
     page_icon="🚢",
-    layout="wide"
-)
+    layout="wide")
 
 # ID Google Sheets (sudah terhubung)
 SHEET_DARAT_ID = "1qswWMmqKDFF-EXifrB70soPHsfOO3NFdqTIgiwN8kVo"
