@@ -400,11 +400,26 @@ if not df_loc.empty and p_utama:
 
 # ==========================================
 # 8. KALENDER & GRAFIK TREN
-# ==========================================
-st.markdown("""
+# Hitung ambang batas angka otomatis berdasarkan rata-rata harian
+batas_bawah = avg_utama * 0.85
+batas_atas = avg_utama * 1.2
+sat_kecil = satuan.lower()
+
+if avg_utama > 0:
+    legend_text = (
+        f"Keterangan volume per hari: &nbsp; "
+        f"🟢 <b>Lancar</b> (&lt; {fmt_id(batas_bawah)} {sat_kecil}) &nbsp;&nbsp; "
+        f"🟡 <b>Ramai Lancar</b> ({fmt_id(batas_bawah)} – {fmt_id(batas_atas)} {sat_kecil}) &nbsp;&nbsp; "
+        f"🔴 <b>Padat / Puncak</b> (&gt; {fmt_id(batas_atas)} {sat_kecil}) &nbsp;&nbsp; "
+        f"⚪ Belum ada data"
+    )
+else:
+    legend_text = "Keterangan warna: &nbsp; 🟢 Lancar &nbsp;&nbsp; 🟡 Ramai Lancar &nbsp;&nbsp; 🔴 Padat / Puncak &nbsp;&nbsp; ⚪ Belum ada data"
+
+st.markdown(f"""
 <div class="chart-box">
     <div class="chart-title">📅 Kalender Kepadatan & Tren Harian (Klik Tanggal untuk Sorot)</div>
-    <div class="legend-kal">Keterangan warna: &nbsp; 🟢 Lancar &nbsp;&nbsp; 🟡 Ramai Lancar &nbsp;&nbsp; 🔴 Padat / Puncak &nbsp;&nbsp; ⚪ Belum ada data</div>
+    <div class="legend-kal">{legend_text}</div>
 """, unsafe_allow_html=True)
 
 cols1 = st.columns(10)
