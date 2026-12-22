@@ -199,3 +199,300 @@ tol_daily, tol_loc, tol_last = process_tol()
 # ==========================================
 col_m, col_p = st.columns([2.2, 1])
 with col_m:
+    moda = st.radio(
+        "Pilih Moda Transportasi:",
+        ["🚌 Moda Darat (Terminal)", "🚢 Moda Laut (Penyeberangan)", "🛣️ Tol Sibanceh (Kendaraan)"],
+        horizontal=True,
+        label_visibility="collapsed"
+    )
+
+if "Moda Darat" in moda:
+    df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = darat_daily, darat_loc, "Lokasi Terminal", "Penumpang", "Terminal Terpadat", darat_last
+    has_flow = True
+elif "Moda Laut" in moda:
+    df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = laut_daily, laut_loc, "NAMA KAPAL", "Penumpang", "Kapal Penyeberangan Terpadat", laut_last
+    has_flow = True
+else:
+    df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = tol_daily, tol_loc, "Gerbang", "Kendaraan", "Gerbang Tol Terpadat", tol_last
+    has_flow = False
+
+last_str = last_dt.strftime("%d %b %Y, %H:%M WIB") if pd.notna(last_dt) else "Belum tersedia"
+
+st.markdown(f"""
+<div class="header-banner">
+    <div class="header-title">🚦 Informasi Arus Libur Nataru — Dishub Aceh</div>
+    <div class="header-sub">Pantauan langsung pergerakan masyarakat pada periode H-7 (18 Des) s.d. H+12 (6 Jan)</div>
+    <div class="update-pill">🕒 Data terakhir masuk: {last_str}</div>
+</div>
+""", unsafe_allow_html=True)
+
+daftar_periode = sorted(df_all["Periode"].unique().tolist(), reverse=True)
+with col_p:
+    pilihan_periode = st.selectbox(
+        "Filter Tahun / Periode:",
+        ["Semua Periode (Perbandingan)"] + daftar_periode,
+        label_visibility="collapsed"
+    )
+
+if pilihan_periode == "Semua Periode (Perbandingan)":
+    df_plot = df_all.copy()
+    p_utama = daftar_periode[0] if len(daftar_periode) > 0 else None
+    p_banding = daftar_periode[1] if len(daftar_periode) > 1 else None
+else:
+    df_plot = df_all[df_all["Periode"] == pilihan_periode].copy()
+    p_utama = pilihan_periode
+    p_banding = None
+
+df_utama = df_plot[df_plot["Periode"] == p_utama].sort_values("H") if p_utama else pd.DataFrame()
+df_loc = df_loc_all[df_loc_all["Periode"] == p_utama].sort_values("Total", ascending=True).tail(10) if p_utama else pd.DataFrame()
+
+tot_utama = df_utama["Total"].sum() if not df_utama.empty else 0
+avg_utama = df_utama["Total"].mean() if not df_utama.empty else 0
+
+# Peta nilai per hari (H) untuk kalender
+h_val_map = dict(zip(df_utama["H"], df_utama["Total"])) if not df_utama.empty else {}
+
+def get_dot(val, avg):
+    if val is None:
+        return "⚪"
+    if avg <= 0:
+        return "🟢"
+    ratio = val / avg
+    if ratio >= 1.2:
+        return "🔴"
+    elif ratio >= 0.85:
+        return "🟡"
+    return "🟢"
+
+if "selected_h" not in st.session_state:
+    st.session_state.selected_h = None
+
+# ==========================================
+# 5. INDIKATOR STATUS KEPADATAN (MENGIKUTI TANGGAL YANG DIKLIK)
+# ==========================================
+if st.session_state.selected_h is not None and st.session_state.selected_h in h_val_map:
+    fokus_h = format_h(st.session_state.selected_h)
+    fokus_val = h_val_map[st.session_state.selected_h]
+    label_waktu = f"Tanggal Dipilih ({fokus_h})"
+elif not df_utama.empty:
+    fokus_h = format_h(int(df_utama["H"].iloc[-1]))
+    fokus_val = df_utama["Total"].iloc[-1]
+    label_waktu = f"Terkini ({fokus_h})"
+else:
+    fokus_h, fokus_val, label_waktu = "-", 0, "Terkini"
+
+if avg_utama > 0 and fokus_h != "-":
+    ratio = fokus_val / avg_utama
+    if ratio >= 1.2:
+        st_cls, st_icon, st_label = "status-padat", "🔴", "PADAT / PUNCAK ARUS"
+        st_desc = f"Volume {fokus_h} tercatat <b>{fmt_id(fokus_val)} {satuan.lower()}</b>, lebih tinggi dari rata-rata harian ({fmt_id(avg_utama)}). Mohon datang lebih awal atau pertimbangkan jadwal alternatif."
+    elif ratio >= 0.85:
+        st_cls, st_icon, st_label = "status-ramai", "🟡", "RAMAI LANCAR"
+        st_desc = f"Volume {fokus_h} tercatat <b>{fmt_id(fokus_val)} {satuan.lower()}</b>, mendekati rata-rata harian ({fmt_id(avg_utama)}). Perjalanan relatif lancar namun mulai meningkat."
+    else:
+        st_cls, st_icon, st_label = "status-lancar", "🟢", "LANCAR / NORMAL"
+        st_desc = f"Volume {fokus_h} tercatat <b>{fmt_id(fokus_val)} {satuan.lower()}</b>, di bawah rata-rata harian ({fmt_id(avg_utama)}). Waktu yang nyaman untuk bepergian."
+else:
+    st_cls, st_icon, st_label = "status-lancar", "🟢", "NORMAL"
+    st_desc = "Belum ada lonjakan volume yang tercatat pada periode ini."
+
+st.markdown(f"""
+<div class="status-box {st_cls}">
+    <div>
+        <div class="status-title">{st_icon} Status {label_waktu}: {st_label}</div>
+        <div class="status-desc">{st_desc}</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ==========================================
+# 6. KARTU RINGKASAN UTAMA (KPI)
+# ==========================================
+max_row = df_utama.sort_values("Total", ascending=False).head(1) if not df_utama.empty else pd.DataFrame()
+puncak_h = format_h(int(max_row["H"].values[0])) if not max_row.empty else "-"
+puncak_val = max_row["Total"].values[0] if not max_row.empty else 0
+
+c1, c2, c3, c4 = st.columns(4)
+with c1:
+    if p_banding:
+        tot_banding = df_plot[df_plot["Periode"] == p_banding]["Total"].sum()
+        pct = ((tot_utama - tot_banding) / tot_banding * 100) if tot_banding > 0 else 0
+        b_cls = "kpi-badge-up" if pct >= 0 else "kpi-badge-down"
+        arrow = "▲" if pct >= 0 else "▼"
+        badge_html = f'<span class="{b_cls}">{arrow} {pct:+.1f}% vs {p_banding}</span>'
+    else:
+        badge_html = f'<span class="kpi-badge-neutral">{satuan}</span>'
+    st.markdown(f"""
+    <div class="kpi-card" style="border-top-color:#0d6efd;">
+        <div class="kpi-label">Total {p_utama}</div>
+        <div class="kpi-value">{fmt_id(tot_utama)}</div>
+        {badge_html}
+    </div>
+    """, unsafe_allow_html=True)
+
+with c2:
+    st.markdown(f"""
+    <div class="kpi-card" style="border-top-color:#10b981;">
+        <div class="kpi-label">Rata-rata Harian</div>
+        <div class="kpi-value">{fmt_id(avg_utama)}</div>
+        <span class="kpi-badge-neutral">{satuan} / hari</span>
+    </div>
+    """, unsafe_allow_html=True)
+
+with c3:
+    st.markdown(f"""
+    <div class="kpi-card" style="border-top-color:#f59e0b;">
+        <div class="kpi-label">Puncak Arus ({p_utama})</div>
+        <div class="kpi-value">{puncak_h}</div>
+        <span class="kpi-badge-neutral">{fmt_id(puncak_val)} {satuan}</span>
+    </div>
+    """, unsafe_allow_html=True)
+
+with c4:
+    top_loc_name = df_loc.iloc[-1][loc_col] if not df_loc.empty else "-"
+    top_loc_val = df_loc.iloc[-1]["Total"] if not df_loc.empty else 0
+    st.markdown(f"""
+    <div class="kpi-card" style="border-top-color:#6366f1;">
+        <div class="kpi-label">Lokasi Terpadat</div>
+        <div class="kpi-value" style="font-size:17px; margin:10px 0 8px 0;">{top_loc_name}</div>
+        <span class="kpi-badge-neutral">{fmt_id(top_loc_val)} {satuan}</span>
+    </div>
+    """, unsafe_allow_html=True)
+
+# ==========================================
+# 7. RINGKASAN & REKOMENDASI MASYARAKAT
+# ==========================================
+if not df_loc.empty and p_utama:
+    puncak_banding_text = ""
+    if p_banding:
+        df_b = df_plot[df_plot["Periode"] == p_banding]
+        if not df_b.empty:
+            pb_row = df_b.sort_values("Total", ascending=False).head(1)
+            pb_h = format_h(int(pb_row["H"].values[0]))
+            puncak_banding_text = f" Sebagai acuan, pada Nataru sebelumnya ({p_banding}), puncak kepadatan terjadi pada <b>{pb_h}</b>."
+
+    st.markdown(f"""
+    <div class="insight-box">
+        <b>💡 Ringkasan & Tips Perjalanan:</b><br>
+        • Titik paling ramai pada periode <b>{p_utama}</b> adalah <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).<br>
+        • Puncak pergerakan tertinggi sejauh ini terjadi pada <b>{puncak_h}</b>.{puncak_banding_text} Untuk perjalanan lebih nyaman, pertimbangkan berangkat di luar hari puncak.
+    </div>
+    """, unsafe_allow_html=True)
+
+# ==========================================
+# 8. KALENDER H-7 s.d. H+12 + GRAFIK TREN HARIAN
+# ==========================================
+st.markdown("""
+<div class="chart-box">
+    <div class="chart-title">📅 Kalender Kepadatan & Tren Harian (Klik Tanggal untuk Sorot)</div>
+    <div class="legend-kal">Keterangan warna: &nbsp; 🟢 Lancar &nbsp;&nbsp; 🟡 Ramai Lancar &nbsp;&nbsp; 🔴 Padat / Puncak &nbsp;&nbsp; ⚪ Belum ada data</div>
+""", unsafe_allow_html=True)
+
+cols1 = st.columns(10)
+for idx, h in enumerate(range(-7, 3)):
+    dot = get_dot(h_val_map.get(h), avg_utama)
+    with cols1[idx]:
+        if st.button(f"{dot} {25 + h} Des\n{format_h(h)}", key=f"v2_btn_{h}"):
+            st.session_state.selected_h = h if st.session_state.selected_h != h else None
+            st.rerun()
+
+cols2 = st.columns(10)
+for idx, h in enumerate(range(3, 13)):
+    tgl_num = (25 + h) if (25 + h) <= 31 else (25 + h - 31)
+    bln = "Des" if (25 + h) <= 31 else "Jan"
+    dot = get_dot(h_val_map.get(h), avg_utama)
+    with cols2[idx]:
+        if st.button(f"{dot} {tgl_num:02d} {bln}\n{format_h(h)}", key=f"v2_btn_{h}"):
+            st.session_state.selected_h = h if st.session_state.selected_h != h else None
+            st.rerun()
+
+fig = go.Figure()
+colors = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
+for i, p in enumerate(sorted(df_plot["Periode"].unique(), reverse=True)):
+    sub = df_plot[df_plot["Periode"] == p].sort_values("H")
+    fig.add_trace(go.Scatter(
+        x=[format_h(h) for h in sub["H"]],
+        y=sub["Total"],
+        mode="lines+markers",
+        name=f"Nataru {p}",
+        line=dict(color=colors[i % len(colors)], width=3.5 if i == 0 else 2.5, dash="solid" if i == 0 else "dash", shape="spline"),
+        marker=dict(size=8 if i == 0 else 6),
+        hovertemplate=f"<b>%{{x}}</b><br>{p}: %{{y:,.0f}} {satuan}<extra></extra>"
+    ))
+
+if st.session_state.selected_h is not None:
+    fig.add_vline(x=format_h(st.session_state.selected_h), line_width=2.5, line_dash="dot", line_color="#0b2e59")
+
+fig.update_layout(
+    hovermode="x unified", plot_bgcolor="white", paper_bgcolor="white",
+    margin=dict(l=10, r=10, t=30, b=10), height=350,
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+    yaxis=dict(title=f"Jumlah {satuan}", rangemode="tozero", gridcolor="#f1f5f9"),
+    xaxis=dict(title="", showgrid=False),
+    hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
+)
+st.plotly_chart(fig, use_container_width=True)
+st.markdown("</div>", unsafe_allow_html=True)
+
+# ==========================================
+# 9. ARUS BERANGKAT VS DATANG & LOKASI TERPADAT
+# ==========================================
+col_l, col_r = st.columns(2)
+
+with col_l:
+    st.markdown(f'<div class="chart-box"><div class="chart-title">📍 {loc_title} ({p_utama})</div>', unsafe_allow_html=True)
+    if not df_loc.empty:
+        fig_bar = px.bar(
+            df_loc, x="Total", y=loc_col, orientation="h",
+            text_auto=",.0f", color="Total", color_continuous_scale="Blues"
+        )
+        fig_bar.update_layout(
+            plot_bgcolor="white", paper_bgcolor="white",
+            margin=dict(l=10, r=20, t=10, b=10), height=330,
+            coloraxis_showscale=False, xaxis_title=satuan, yaxis_title=""
+        )
+        fig_bar.update_traces(textposition="outside")
+        st.plotly_chart(fig_bar, use_container_width=True)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+with col_r:
+    if has_flow and not df_utama.empty:
+        st.markdown(f'<div class="chart-box"><div class="chart-title">🔁 Perbandingan Berangkat vs Datang ({p_utama})</div>', unsafe_allow_html=True)
+        tot_b = df_utama["Berangkat"].sum()
+        tot_d = df_utama["Datang"].sum()
+        fig_flow = go.Figure(data=[
+            go.Bar(name="Berangkat (Keluar)", x=[format_h(h) for h in df_utama["H"]], y=df_utama["Berangkat"], marker_color="#0d6efd"),
+            go.Bar(name="Datang (Masuk)", x=[format_h(h) for h in df_utama["H"]], y=df_utama["Datang"], marker_color="#10b981"),
+        ])
+        fig_flow.update_layout(
+            barmode="group", plot_bgcolor="white", paper_bgcolor="white",
+            margin=dict(l=10, r=10, t=10, b=10), height=300,
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+            yaxis=dict(title=satuan, gridcolor="#f1f5f9")
+        )
+        st.plotly_chart(fig_flow, use_container_width=True)
+        st.caption(f"Total Berangkat: **{fmt_id(tot_b)}** | Total Datang: **{fmt_id(tot_d)}**")
+        st.markdown("</div>", unsafe_allow_html=True)
+    else:
+        st.markdown(f'<div class="chart-box"><div class="chart-title">📋 Ringkasan Volume Harian ({p_utama})</div>', unsafe_allow_html=True)
+        if not df_utama.empty:
+            t_show = df_utama[["H", "Total"]].copy()
+            t_show["Hari"] = t_show["H"].apply(format_h)
+            t_show["Jumlah Kendaraan"] = t_show["Total"].apply(fmt_id)
+            st.dataframe(t_show[["Hari", "Jumlah Kendaraan"]], use_container_width=True, height=330, hide_index=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+# ==========================================
+# 10. INFO PRAKTIS & KONTAK DARURAT
+# ==========================================
+st.markdown("### ☎️ Layanan Darurat & Informasi Perjalanan")
+k1, k2, k3, k4 = st.columns(4)
+with k1:
+    st.markdown('<div class="contact-card"><div class="contact-name">Panggilan Darurat</div><div class="contact-num">112</div></div>', unsafe_allow_html=True)
+with k2:
+    st.markdown('<div class="contact-card"><div class="contact-name">Polisi / Laka Lantas</div><div class="contact-num">110</div></div>', unsafe_allow_html=True)
+with k3:
+    st.markdown('<div class="contact-card"><div class="contact-name">Basarnas / SAR</div><div class="contact-num">115</div></div>', unsafe_allow_html=True)
+with k4:
+    st.markdown('<div class="contact-card"><div class="contact-name">Ambulans / Medis</div><div class="contact-num">119</div></div>', unsafe_allow_html=True)
+st.caption("Dashboard Layanan Informasi Publik • Dinas Perhubungan Aceh")
