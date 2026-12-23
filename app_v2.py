@@ -478,12 +478,11 @@ st.markdown("</div>", unsafe_allow_html=True)
 col_l, col_r = st.columns(2)
 with col_l:
     st.markdown(f'<div class="chart-box"><div class="chart-title">📍 {loc_title} (Perbandingan Tahun)</div>', unsafe_allow_html=True)
-    if not df.empty and loc_col in df.columns:
-        df_loc_all = df.groupby([loc_col, "Periode"])["Total"].sum().reset_index()
-        # Urutkan lokasi berdasarkan total keseluruhan tertinggi
-        urutan_loc = df_loc_all.groupby(loc_col)["Total"].sum().sort_values(ascending=True).index.tolist()
+    if not df_loc_all.empty and loc_col in df_loc_all.columns:
+        urutan_loc = df_loc_all.groupby(loc_col)["Total"].sum().sort_values(ascending=True).tail(10).index.tolist()
+        df_loc_top = df_loc_all[df_loc_all[loc_col].isin(urutan_loc)].copy()
         fig_bar = px.bar(
-            df_loc_all,
+            df_loc_top,
             x="Total",
             y=loc_col,
             color="Periode",
@@ -506,9 +505,9 @@ with col_l:
     st.markdown("</div>", unsafe_allow_html=True)
 
 with col_r:
-    if has_flow and not df.empty:
+    if has_flow and not df_plot.empty:
         st.markdown('<div class="chart-box"><div class="chart-title">🔁 Perbandingan Berangkat vs Datang (Antar Tahun)</div>', unsafe_allow_html=True)
-        df_flow_all = df.groupby("Periode")[["Berangkat", "Datang"]].sum().reset_index().sort_values("Periode", ascending=False)
+        df_flow_all = df_plot.groupby("Periode")[["Berangkat", "Datang"]].sum().reset_index().sort_values("Periode", ascending=False)
         df_flow_melt = df_flow_all.melt(
             id_vars="Periode",
             value_vars=["Berangkat", "Datang"],
