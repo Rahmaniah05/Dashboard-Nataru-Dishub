@@ -18,8 +18,17 @@ def get_client():
     try:
         info = json.loads(raw_secret)
     except json.JSONDecodeError:
-        parsed = tomllib.loads(raw_secret)
-        info = parsed.get("gcp_service_account", parsed)
+        try:
+            parsed = tomllib.loads(raw_secret)
+            info = parsed.get("gcp_service_account", parsed)
+        except Exception:
+            # Fallback: ambil bagian JSON mulai dari '{' pertama sampai '}' terakhir
+            start = raw_secret.find("{")
+            end = raw_secret.rfind("}")
+            if start != -1 and end != -1:
+                info = json.loads(raw_secret[start:end + 1])
+            else:
+                raise
     scopes = [
         "https://www.googleapis.com/auth/spreadsheets.readonly",
         "https://www.googleapis.com/auth/drive.readonly",
