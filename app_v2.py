@@ -473,51 +473,68 @@ st.caption("💡 **Tips:** Ketuk nama tahun di bagian atas grafik (misal: *Natar
 st.markdown("</div>", unsafe_allow_html=True)
 
 # ==========================================
-# 9. BREAKDOWN & BERANGKAT VS DATANG
+# 9. BREAKDOWN & BERANGKAT VS DATANG (PERBANDINGAN ANTAR TAHUN)
 # ==========================================
 col_l, col_r = st.columns(2)
 with col_l:
-    st.markdown(f'<div class="chart-box"><div class="chart-title">📍 {loc_title} ({p_utama})</div>', unsafe_allow_html=True)
-    if not df_loc.empty:
+    st.markdown(f'<div class="chart-box"><div class="chart-title">📍 {loc_title} (Perbandingan Tahun)</div>', unsafe_allow_html=True)
+    if not df.empty and loc_col in df.columns:
+        df_loc_all = df.groupby([loc_col, "Periode"])["Total"].sum().reset_index()
+        # Urutkan lokasi berdasarkan total keseluruhan tertinggi
+        urutan_loc = df_loc_all.groupby(loc_col)["Total"].sum().sort_values(ascending=True).index.tolist()
         fig_bar = px.bar(
-            df_loc, x="Total", y=loc_col, orientation="h",
-            text_auto=",.0f", color="Total", color_continuous_scale="Blues"
+            df_loc_all,
+            x="Total",
+            y=loc_col,
+            color="Periode",
+            barmode="group",
+            orientation="h",
+            category_orders={loc_col: urutan_loc},
         )
         fig_bar.update_layout(
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=10, r=10, t=10, b=10),
-            height=320,
-            xaxis=dict(title="", fixedrange=True),
+            margin=dict(l=10, r=10, t=30, b=10),
+            height=350,
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title=""),
+            xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9"),
             yaxis=dict(title="", fixedrange=True),
             hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
         )
         st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
-        st.caption("💡 **Tips:** Ketuk batang grafik untuk melihat detail jumlahnya.")
+        st.caption("💡 **Tips:** Ketuk nama tahun di atas grafik untuk menyembunyikan atau memunculkan perbandingannya.")
     st.markdown("</div>", unsafe_allow_html=True)
 
 with col_r:
-    if has_flow and not df_utama.empty:
-        st.markdown(f'<div class="chart-box"><div class="chart-title">🔁 Perbandingan Berangkat vs Datang ({p_utama})</div>', unsafe_allow_html=True)
-        tot_b = df_utama["Berangkat"].sum()
-        tot_d = df_utama["Datang"].sum()
-        fig_flow = go.Figure(data=[
-            go.Bar(name="Berangkat (Keluar)", x=[format_h(h) for h in df_utama["H"]], y=df_utama["Berangkat"], marker_color="#0d6efd"),
-            go.Bar(name="Datang (Masuk)", x=[format_h(h) for h in df_utama["H"]], y=df_utama["Datang"], marker_color="#10b981"),
-        ])
+    if has_flow and not df.empty:
+        st.markdown('<div class="chart-box"><div class="chart-title">🔁 Perbandingan Berangkat vs Datang (Antar Tahun)</div>', unsafe_allow_html=True)
+        df_flow_all = df.groupby("Periode")[["Berangkat", "Datang"]].sum().reset_index().sort_values("Periode", ascending=False)
+        df_flow_melt = df_flow_all.melt(
+            id_vars="Periode",
+            value_vars=["Berangkat", "Datang"],
+            var_name="Arah",
+            value_name="Jumlah"
+        )
+        fig_flow = px.bar(
+            df_flow_melt,
+            x="Periode",
+            y="Jumlah",
+            color="Arah",
+            barmode="group",
+            color_discrete_map={"Berangkat": "#0d6efd", "Datang": "#10b981"},
+        )
         fig_flow.update_layout(
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=10, r=10, t=20, b=10),
-            height=320,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+            margin=dict(l=10, r=10, t=30, b=10),
+            height=350,
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title=""),
             xaxis=dict(title="", fixedrange=True),
             yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
             hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
         )
         st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
-        st.caption(f"Total Berangkat: **{fmt_id(tot_b)}** | Total Datang: **{fmt_id(tot_d)}**")
-        st.caption("💡 **Tips:** Ketuk **Berangkat (Keluar)** atau **Datang (Masuk)** di atas grafik untuk fokus pada salah satu arus.")
+        st.caption("💡 **Tips:** Ketuk **Berangkat** atau **Datang** di atas grafik untuk fokus pada salah satu arus.")
         st.markdown("</div>", unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="chart-box"><div class="chart-title">📋 Ringkasan Volume Harian ({p_utama})</div>', unsafe_allow_html=True)
