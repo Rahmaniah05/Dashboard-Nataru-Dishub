@@ -1,15 +1,18 @@
-import streamlit as st
-import pandas as pd
-import plotly.graph_objects as go
-import plotly.express as px
+import base64
+from pathlib import Path
+
 import gspread
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
 from google.oauth2.service_account import Credentials
 
 # ==========================================
 # 1. KONFIGURASI HALAMAN
 # ==========================================
 st.set_page_config(
-    page_title="Info Pergerakan Nataru — Dishub Aceh (V2)",
+    page_title="Informasi Arus Libur Tahun Baru 2026 — Dishub Aceh",
     page_icon="🚦",
     layout="wide"
 )
@@ -26,15 +29,17 @@ st.markdown("""
     .stApp { background-color: #f4f7fb; }
     .header-banner {
         background: linear-gradient(135deg, #0b2e59 0%, #0d6efd 100%);
-        color: white; padding: 24px 28px; border-radius: 16px;
-        box-shadow: 0 4px 18px rgba(11, 46, 89, 0.16); margin-bottom: 18px;
+        color: white; padding: 20px 26px; border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(11, 46, 89, 0.16); margin-bottom: 12px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    .header-title { font-size: 26px; font-weight: 800; margin: 0; }
+    .header-center { flex: 1; text-align: center; }
+    .header-title { font-size: 26px; font-weight: 800; margin: 0; line-height: 1.2; }
     .header-sub { font-size: 14px; opacity: 0.92; margin: 6px 0 0 0; }
     .update-pill {
-        display: inline-block; background: rgba(255,255,255,0.18);
-        padding: 4px 12px; border-radius: 20px; font-size: 12px;
-        margin-top: 10px; font-weight: 600;
+        display: inline-block; background: #eef2ff; color: #0b2e59;
+        border: 1px solid #c7d2fe; padding: 6px 14px; border-radius: 20px;
+        font-size: 13px; margin-bottom: 12px; font-weight: 600;
     }
     .status-box {
         padding: 16px 22px; border-radius: 14px; margin-bottom: 18px;
@@ -83,8 +88,20 @@ st.markdown("""
         padding: 6px 2px; line-height: 1.3;
     }
     div.stButton > button:hover { border-color: #0d6efd; color: #0d6efd; background: #eff6ff; }
+    @media (max-width: 640px) {
+        .header-banner { padding: 14px 16px; gap: 10px; }
+        .header-title { font-size: 18px; }
+        .header-sub { font-size: 12px; }
+        .header-logo { height: 46px !important; }
+    }
 </style>
 """, unsafe_allow_html=True)
+
+def img_to_base64(path):
+    p = Path(path)
+    if p.exists():
+        return base64.b64encode(p.read_bytes()).decode()
+    return ""
 
 # ==========================================
 # 3. KONEKSI GOOGLE SHEETS (AUTO-UPDATE 30 DETIK)
@@ -153,7 +170,6 @@ def fmt_id(val):
 
 def process_darat():
     df = read_gsheet(SHEET_DARAT_ID, ["Form Responses 1", "Form_Responses1"])
-    # Prioritaskan kolom Timestamp agar data baru 2026 langsung terbaca
     df["dt"] = pd.to_datetime(df.get("Timestamp", pd.Series(dtype=str)), dayfirst=True, errors="coerce")
     df = df.dropna(subset=["dt"]).copy()
     last_dt = df["dt"].max() if not df.empty else None
@@ -216,8 +232,28 @@ laut_daily, laut_loc, laut_last = process_laut()
 tol_daily, tol_loc, tol_last = process_tol()
 
 # ==========================================
-# 4. PILIH MODA & PERIODE
+# 4. HEADER, INFO UPDATE, PILIH MODA & PERIODE
 # ==========================================
+logo_dishub_b64 = img_to_base64("logo dishub.jpg")
+logo_aceh_b64 = img_to_base64("logo dinas pemerintahan.jpg")
+
+img_kiri = f'<img class="header-logo" src="data:image/jpeg;base64,{logo_dishub_b64}" style="height:68px; width:auto; border-radius:8px;">' if logo_dishub_b64 else ""
+img_kanan = f'<img class="header-logo" src="data:image/jpeg;base64,{logo_aceh_b64}" style="height:68px; width:auto; border-radius:6px; background:white; padding:4px;">' if logo_aceh_b64 else ""
+
+st.markdown(f"""
+<div class="header-banner">
+    <div style="flex:0 0 auto;">{img_kiri}</div>
+    <div class="header-center">
+        <div class="header-title">Informasi Arus Libur Tahun Baru 2026</div>
+        <div class="header-sub">Pantauan langsung pergerakan masyarakat pada periode H-7 (18 Des) s.d. H+12 (6 Jan)</div>
+    </div>
+    <div style="flex:0 0 auto;">{img_kanan}</div>
+</div>
+""", unsafe_allow_html=True)
+
+# Placeholder info waktu update (di bawah header, di atas pilihan moda)
+update_placeholder = st.empty()
+
 col_m, col_p = st.columns([2.2, 1])
 with col_m:
     moda = st.radio(
@@ -238,14 +274,7 @@ else:
     has_flow = False
 
 last_str = last_dt.strftime("%d %b %Y, %H:%M WIB") if pd.notna(last_dt) else "Belum tersedia"
-
-st.markdown(f"""
-<div class="header-banner">
-    <div class="header-title">🚦 Informasi Arus Libur Nataru — Dishub Aceh</div>
-    <div class="header-sub">Pantauan langsung pergerakan masyarakat pada periode H-7 (18 Des) s.d. H+12 (6 Jan)</div>
-    <div class="update-pill">🕒 Data terakhir masuk: {last_str}</div>
-</div>
-""", unsafe_allow_html=True)
+update_placeholder.markdown(f'<div class="update-pill">🕒 Data terakhir masuk: {last_str}</div>', unsafe_allow_html=True)
 
 daftar_periode = sorted(df_all["Periode"].unique().tolist(), reverse=True)
 with col_p:
@@ -393,14 +422,14 @@ if not df_loc.empty and p_utama:
     st.markdown(f"""
     <div class="insight-box">
         <b>💡 Ringkasan & Tips Perjalanan:</b><br>
-        • Titik paling ramai pada periode <b>{p_utama}</b> adalah <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).<br>
-        • Puncak pergerakan tertinggi sejauh ini terjadi pada <b>{puncak_h}</b>.{puncak_banding_text} Untuk perjalanan lebih nyaman, pertimbangkan berangkat di luar hari puncak.
+- Titik paling ramai pada periode <b>{p_utama}</b> adalah <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).<br>
+- Puncak pergerakan tertinggi sejauh ini terjadi pada <b>{puncak_h}</b>.{puncak_banding_text} Untuk perjalanan lebih nyaman, pertimbangkan berangkat di luar hari puncak.
     </div>
     """, unsafe_allow_html=True)
 
 # ==========================================
 # 8. KALENDER & GRAFIK TREN
-# Hitung ambang batas angka otomatis berdasarkan rata-rata harian
+# ==========================================
 batas_bawah = avg_utama * 0.85
 batas_atas = avg_utama * 1.2
 sat_kecil = satuan.lower()
