@@ -118,21 +118,32 @@ st.markdown("""
 
     /* JUDUL GRAFIK (MENYATU & RAPI) */
     .chart-box {
-        background: #ffffff;
-        padding: 14px 20px 10px 20px;
-        border-radius: 14px;
-        border: 1px solid #e2e8f0;
-        border-left: 4px solid #041c54;
-        box-shadow: 0 2px 10px rgba(4, 28, 84, 0.04);
+        background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
+        padding: 12px 20px;
+        border-radius: 12px;
+        border-bottom: 3px solid #d4af37;
+        box-shadow: 0 4px 12px rgba(4, 28, 84, 0.14);
         margin-bottom: 10px;
     }
     .chart-title {
         font-size: 16px;
         font-weight: 800;
-        color: #041c54;
-        margin-bottom: 6px;
+        color: #ffffff;
+        margin: 0;
+        letter-spacing: 0.2px;
     }
-    .legend-kal { font-size: 12px; color: #475569; margin-bottom: 4px; }
+    /* KOTAK KETERANGAN VOLUME (TERPISAH & BERSIH) */
+    .legend-kal {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid #d4af37;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 12.5px;
+        color: #334155;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(4, 28, 84, 0.04);
+    }
 
     /* KARTU KONTAK DARURAT */
     .contact-card {
@@ -525,7 +536,8 @@ else:
 st.markdown(f"""
 <div class="chart-box">
     <div class="chart-title">📅 Kalender Kepadatan & Tren Harian (Klik Tanggal untuk Sorot)</div>
-    <div class="legend-kal">{legend_text}</div>
+</div>
+<div class="legend-kal">{legend_text}</div>
 """, unsafe_allow_html=True)
 
 cols1 = st.columns(10)
