@@ -493,6 +493,7 @@ with col_l:
             hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
         )
         st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+        st.caption("💡 **Tips:** Ketuk batang grafik untuk melihat detail jumlahnya.")
     st.markdown("</div>", unsafe_allow_html=True)
 
 with col_r:
@@ -516,6 +517,7 @@ with col_r:
         )
         st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
         st.caption(f"Total Berangkat: **{fmt_id(tot_b)}** | Total Datang: **{fmt_id(tot_d)}**")
+        st.caption("💡 **Tips:** Ketuk **Berangkat (Keluar)** atau **Datang (Masuk)** di atas grafik untuk fokus pada salah satu arus.")
         st.markdown("</div>", unsafe_allow_html=True)
     else:
         st.markdown(f'<div class="chart-box"><div class="chart-title">📋 Ringkasan Volume Harian ({p_utama})</div>', unsafe_allow_html=True)
