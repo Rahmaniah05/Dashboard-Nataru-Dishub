@@ -1,0 +1,38 @@
+name: Update Ringkasan README Nataru
+
+on:
+  schedule:
+    # Jalan otomatis setiap hari jam 06:00 WIB (23:00 UTC)
+    - cron: "0 23 * * *"
+  workflow_dispatch: # Supaya bisa dijalankan manual juga kapan saja
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install pandas gspread google-auth
+
+      - name: Jalankan script ringkasan
+        env:
+          GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+        run: python generate_summary.py
+
+      - name: Commit dan push README.md jika berubah
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || git commit -m "docs: update ringkasan Nataru otomatis"
+          git push
