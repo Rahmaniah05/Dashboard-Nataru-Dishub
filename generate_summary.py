@@ -10,11 +10,17 @@ SHEET_DARAT_ID = "1qswWMmqKDFF-EXifrB70soPHsfOO3NFdqTIgiwN8kVo"
 SHEET_LAUT_ID = "1lkMLuR2-dJvlwFbPm9CDBWD3qYsQ252YS-tlAaXe13g"
 SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 
+import tomllib
+
 def get_client():
-    raw_secret = os.environ.get("GCP_SERVICE_ACCOUNT", "")
+    raw_secret = os.environ.get("GCP_SERVICE_ACCOUNT", "").strip()
     if not raw_secret:
         raise ValueError("Environment variable GCP_SERVICE_ACCOUNT belum diatur di GitHub Secrets!")
-    info = json.loads(raw_secret)
+    try:
+        info = json.loads(raw_secret)
+    except json.JSONDecodeError:
+        parsed = tomllib.loads(raw_secret)
+        info = parsed.get("gcp_service_account", parsed)
     scopes = [
         "https://www.googleapis.com/auth/spreadsheets.readonly",
         "https://www.googleapis.com/auth/drive.readonly",
