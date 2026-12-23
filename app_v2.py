@@ -28,53 +28,75 @@ st.markdown("""
 <style>
     .stApp { background-color: #f4f7fb; }
     .header-banner {
-        background: #ffffff;
-        color: #0b2e59;
-        padding: 20px 28px;
-        border-radius: 16px;
-        border-bottom: 4px solid #0d6efd;
-        box-shadow: 0 2px 12px rgba(11, 46, 89, 0.06);
-        margin-bottom: 12px;
+        background: linear-gradient(110deg, #041c54 0%, #0a2f7c 50%, #041c54 100%);
+        color: #ffffff;
+        padding: 26px 36px;
+        border-radius: 20px;
+        border-bottom: 3px solid #d4af37;
+        box-shadow: 0 12px 32px rgba(4, 28, 84, 0.28);
+        margin-bottom: 14px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
+        gap: 24px;
     }
     .header-center { flex: 1; text-align: center; }
-    .header-top-sub {
-        font-size: 16px;
-        font-weight: 600;
-        color: #475569;
-        margin: 0 0 2px 0;
+    .header-badge {
+        display: inline-block;
+        background: rgba(212, 175, 55, 0.16);
+        border: 1px solid rgba(212, 175, 55, 0.55);
+        color: #f3d57a;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 4px 16px;
+        border-radius: 999px;
+        margin-bottom: 8px;
     }
     .header-title {
-        font-size: 30px;
+        font-size: 32px;
         font-weight: 800;
-        color: #0b2e59;
+        color: #ffffff;
         margin: 0;
         line-height: 1.15;
-        letter-spacing: -0.3px;
+        letter-spacing: 0.2px;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
     }
     .header-sub {
-        font-size: 13px;
-        color: #64748b;
-        margin: 6px 0 0 0;
+        font-size: 14px;
+        color: #dbeafe;
+        margin: 8px 0 0 0;
+        font-weight: 400;
     }
-    .header-logo {
-        height: 76px;
+    .header-logo-dishub {
+        height: 88px;
         width: auto;
+        display: block;
+        border-radius: 50%;
+    }
+    .header-logo-aceh {
+        height: 84px;
+        width: 84px;
+        object-fit: contain;
+        background: #ffffff;
+        padding: 6px;
+        border-radius: 50%;
+        border: 2.5px solid #d4af37;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
         display: block;
     }
     .update-pill {
         display: inline-block;
-        background: #0d6efd;
-        color: #ffffff;
-        padding: 6px 18px;
+        background: #041c54;
+        color: #f3d57a;
+        border: 1px solid #d4af37;
+        padding: 6px 20px;
         border-radius: 999px;
         font-size: 13px;
         font-weight: 700;
         margin: 0 auto 14px auto;
-        box-shadow: 0 2px 8px rgba(13, 110, 253, 0.25);
+        box-shadow: 0 4px 12px rgba(4, 28, 84, 0.18);
     }
     .status-box {
         padding: 16px 22px; border-radius: 14px; margin-bottom: 18px;
