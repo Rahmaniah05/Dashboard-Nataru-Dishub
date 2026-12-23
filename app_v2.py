@@ -469,6 +469,7 @@ fig.update_layout(
     hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
 )
 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+st.caption("💡 **Tips:** Ketuk nama tahun di bagian atas grafik (misal: *Nataru 2024/2025*) untuk menyembunyikan atau memunculkan garis perbandingan.")
 st.markdown("</div>", unsafe_allow_html=True)
 
 # ==========================================
