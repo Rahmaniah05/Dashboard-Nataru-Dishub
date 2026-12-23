@@ -26,7 +26,9 @@ SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 # ==========================================
 st.markdown("""
 <style>
-    .stApp { background-color: #f4f7fb; }
+    .stApp { background-color: #f1f5f9; }
+
+    /* HEADER UTAMA */
     .header-banner {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 50%, #041c54 100%);
         color: #ffffff;
@@ -55,110 +57,123 @@ st.markdown("""
         margin-bottom: 8px;
     }
     .header-title {
-        font-size: 32px;
-        font-weight: 800;
-        color: #ffffff;
-        margin: 0;
-        line-height: 1.15;
-        letter-spacing: 0.2px;
+        font-size: 32px; font-weight: 800; color: #ffffff;
+        margin: 0; line-height: 1.15; letter-spacing: 0.2px;
         text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
     }
-    .header-sub {
-        font-size: 14px;
-        color: #dbeafe;
-        margin: 8px 0 0 0;
-        font-weight: 400;
-    }
-    .header-logo-dishub {
-        height: 88px;
-        width: auto;
-        display: block;
-        border-radius: 50%;
-    }
+    .header-sub { font-size: 14px; color: #dbeafe; margin: 8px 0 0 0; }
+    .header-logo-dishub { height: 88px; width: auto; display: block; border-radius: 50%; }
     .header-logo-aceh {
-        height: 84px;
-        width: 84px;
-        object-fit: contain;
-        background: #ffffff;
-        padding: 6px;
-        border-radius: 50%;
+        height: 84px; width: 84px; object-fit: contain;
+        background: #ffffff; padding: 6px; border-radius: 50%;
         border: 2.5px solid #d4af37;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-        display: block;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); display: block;
     }
     .update-pill {
-        display: inline-block;
-        background: #041c54;
-        color: #f3d57a;
-        border: 1px solid #d4af37;
-        padding: 6px 20px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 700;
-        margin: 0 auto 14px auto;
+        display: inline-block; background: #041c54; color: #f3d57a;
+        border: 1px solid #d4af37; padding: 6px 20px; border-radius: 999px;
+        font-size: 13px; font-weight: 700; margin: 0 auto 14px auto;
         box-shadow: 0 4px 12px rgba(4, 28, 84, 0.18);
     }
+
+    /* STATUS KEPADATAN */
     .status-box {
         padding: 16px 22px; border-radius: 14px; margin-bottom: 18px;
         display: flex; align-items: center; justify-content: space-between;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        box-shadow: 0 4px 14px rgba(4, 28, 84, 0.06);
     }
     .status-lancar { background: #ecfdf5; border-left: 6px solid #10b981; color: #065f46; }
-    .status-ramai { background: #fffbeb; border-left: 6px solid #f59e0b; color: #92400e; }
+    .status-ramai { background: #fffbeb; border-left: 6px solid #d4af37; color: #78350f; }
     .status-padat { background: #fef2f2; border-left: 6px solid #ef4444; color: #991b1b; }
     .status-title { font-size: 18px; font-weight: 800; margin: 0; }
-    .status-desc { font-size: 13px; margin: 4px 0 0 0; opacity: 0.9; }
+    .status-desc { font-size: 13px; margin: 4px 0 0 0; opacity: 0.92; }
+
+    /* KARTU KPI */
     .kpi-card {
-        background: white; padding: 18px 20px; border-radius: 14px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05); border-top: 4px solid #0d6efd;
+        background: #ffffff; padding: 18px 20px; border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(4, 28, 84, 0.06);
+        border: 1px solid #e2e8f0;
+        border-top: 4px solid #041c54;
         margin-bottom: 16px;
+        transition: transform 0.15s ease;
     }
-    .kpi-label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-value { font-size: 27px; font-weight: 800; color: #0b2e59; margin: 6px 0 4px 0; }
-    .kpi-badge-up { display: inline-block; background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-    .kpi-badge-down { display: inline-block; background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-    .kpi-badge-neutral { display: inline-block; background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-    .chart-box {
-        background: white; padding: 16px 20px 10px 20px; border-radius: 16px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05); margin-bottom: 16px;
-    }
-    .chart-title { font-size: 16px; font-weight: 800; color: #0b2e59; margin-bottom: 8px; }
-    .legend-kal { font-size: 12px; color: #475569; margin-bottom: 10px; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(4, 28, 84, 0.10); }
+    .kpi-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; }
+    .kpi-value { font-size: 28px; font-weight: 800; color: #041c54; margin: 6px 0 6px 0; }
+    .kpi-badge-up { display: inline-block; background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .kpi-badge-down { display: inline-block; background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .kpi-badge-neutral { display: inline-block; background: #f1f5f9; color: #041c54; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+    /* KOTAK RINGKASAN & TIPS */
     .insight-box {
-        background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px;
-        padding: 16px 20px; margin-bottom: 16px; color: #1e3a8a;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #cbd5e1;
+        border-left: 5px solid #d4af37;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 18px;
+        color: #041c54;
+        box-shadow: 0 4px 14px rgba(4, 28, 84, 0.05);
     }
+
+    /* JUDUL GRAFIK (MENYATU & RAPI) */
+    .chart-box {
+        background: #ffffff;
+        padding: 14px 20px 10px 20px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #041c54;
+        box-shadow: 0 2px 10px rgba(4, 28, 84, 0.04);
+        margin-bottom: 10px;
+    }
+    .chart-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: #041c54;
+        margin-bottom: 6px;
+    }
+    .legend-kal { font-size: 12px; color: #475569; margin-bottom: 4px; }
+
+    /* KARTU KONTAK DARURAT */
     .contact-card {
-        background: white; border-radius: 12px; padding: 14px 16px;
-        border: 1px solid #e2e8f0; text-align: center;
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+        border-top: 4px solid #d4af37;
+        box-shadow: 0 4px 14px rgba(4, 28, 84, 0.05);
+        text-align: center;
     }
-    .contact-name { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
-    .contact-num { font-size: 18px; font-weight: 800; color: #0b2e59; margin-top: 4px; }
+    .contact-name { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; }
+    .contact-num { font-size: 24px; font-weight: 800; color: #041c54; margin-top: 4px; }
+
+    /* PILIHAN MODA */
     div.row-widget.stRadio > div { flex-direction: row; gap: 10px; }
     div.row-widget.stRadio > div > label {
-        background: white; padding: 8px 18px; border-radius: 10px;
-        border: 1px solid #cbd5e1; font-weight: 600; color: #0b2e59;
+        background: #ffffff; padding: 8px 18px; border-radius: 12px;
+        border: 1px solid #cbd5e1; font-weight: 600; color: #041c54;
+        box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
     }
+
+    /* TOMBOL KALENDER (FONT DIPERKECIL SEDIKIT BIAR TIDAK TERPOTONG) */
     div.stButton > button {
-        width: 100%; border-radius: 10px; border: 1px solid #e2e8f0;
-        background: white; color: #0b2e59; font-weight: 700; font-size: 11px;
-        padding: 6px 2px; line-height: 1.3;
+        width: 100%; border-radius: 10px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #041c54; font-weight: 700; font-size: 10.5px;
+        padding: 6px 2px; line-height: 1.25; white-space: pre-line;
     }
-    div.stButton > button:hover { border-color: #0d6efd; color: #0d6efd; background: #eff6ff; }
+    div.stButton > button:hover {
+        border-color: #d4af37; color: #041c54; background: #fffbeb;
+    }
+
     @media (max-width: 640px) {
         .header-banner { padding: 16px 14px; gap: 10px; }
         .header-title { font-size: 20px; }
         .header-sub { font-size: 12px; }
-        .header-logo { height: 52px !important; }
+        .header-logo-dishub { height: 52px; }
+        .header-logo-aceh { height: 50px; width: 50px; }
     }
 </style>
 """, unsafe_allow_html=True)
-
-def img_to_base64(path):
-    p = Path(path)
-    if p.exists():
-        return base64.b64encode(p.read_bytes()).decode()
-    return ""
 
 # ==========================================
 # 3. KONEKSI GOOGLE SHEETS (AUTO-UPDATE 30 DETIK)
