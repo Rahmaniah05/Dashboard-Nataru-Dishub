@@ -180,13 +180,14 @@ def process_darat():
     df = read_gsheet(SHEET_DARAT_ID, ["Form Responses 1", "Form_Responses1"])
     df["dt"] = pd.to_datetime(df.get("Timestamp", pd.Series(dtype=str)), dayfirst=True, format="mixed", errors="coerce")
     df = df.dropna(subset=["dt"]).copy()
-    last_dt = df["dt"].max() if not df.empty else None
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
     df = df.dropna(subset=["Periode"]).copy()
     df["H"] = df["H"].astype(int)
     df["Berangkat"] = clean_num(df["Jumlah Penumpang Berangkat"])
     df["Datang"] = clean_num(df["Jumlah Penumpang Datang"])
     df["Total"] = df["Berangkat"] + df["Datang"]
+    valid_rows = df[df["Total"] > 0]
+    last_dt = valid_rows["dt"].max() if not valid_rows.empty else None
     daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
     loc = df.groupby(["Periode", "Lokasi Terminal"], as_index=False)["Total"].sum()
     return daily, loc, last_dt
@@ -195,13 +196,14 @@ def process_laut():
     df = read_gsheet(SHEET_LAUT_ID, ["Data Manifes"])
     df["dt"] = pd.to_datetime(df["Timestamp"], dayfirst=True, format="mixed", errors="coerce")
     df = df.dropna(subset=["dt"]).copy()
-    last_dt = df["dt"].max() if not df.empty else None
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
     df = df.dropna(subset=["Periode"]).copy()
     df["H"] = df["H"].astype(int)
     df["Total"] = clean_num(df["JUMLAH PENUMPANG"])
     df["Datang"] = clean_num(df["KEDATANGAN BALOHAN"]) if "KEDATANGAN BALOHAN" in df.columns else 0
     df["Berangkat"] = clean_num(df["KEBERANGKATAN BALOHAN"]) if "KEBERANGKATAN BALOHAN" in df.columns else 0
+    valid_rows = df[df["Total"] > 0]
+    last_dt = valid_rows["dt"].max() if not valid_rows.empty else None
     daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
     loc = df.groupby(["Periode", "NAMA KAPAL"], as_index=False)["Total"].sum()
     return daily, loc, last_dt
@@ -211,7 +213,6 @@ def process_tol():
     dcol = detect_date_col(df)
     df["dt"] = pd.to_datetime(df[dcol], dayfirst=True, format="mixed", errors="coerce") if dcol else pd.NaT
     df = df.dropna(subset=["dt"]).copy()
-    last_dt = df["dt"].max() if not df.empty else None
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
     df = df.dropna(subset=["Periode"]).copy()
     df["H"] = df["H"].astype(int)
@@ -219,6 +220,8 @@ def process_tol():
     for c in gerbang_cols:
         df[c] = clean_num(df[c])
     df["Total"] = clean_num(df["Total"]) if "Total" in df.columns else df[gerbang_cols].sum(axis=1)
+    valid_rows = df[df["Total"] > 0]
+    last_dt = valid_rows["dt"].max() if not valid_rows.empty else None
     daily = df.groupby(["Periode", "H"], as_index=False)["Total"].sum()
     loc_list = []
     for p, grp in df.groupby("Periode"):
