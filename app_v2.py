@@ -458,14 +458,17 @@ if st.session_state.selected_h is not None:
     fig.add_vline(x=format_h(st.session_state.selected_h), line_width=2.5, line_dash="dot", line_color="#0b2e59")
 
 fig.update_layout(
-    hovermode="x unified", plot_bgcolor="white", paper_bgcolor="white",
-    margin=dict(l=10, r=10, t=30, b=10), height=350,
+    hovermode="x unified",
+    plot_bgcolor="white",
+    paper_bgcolor="white",
+    margin=dict(l=10, r=10, t=30, b=10),
+    height=350,
     legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
-    yaxis=dict(title=f"Jumlah {satuan}", rangemode="tozero", gridcolor="#f1f5f9"),
-    xaxis=dict(title="", showgrid=False),
+    yaxis=dict(title=f"Jumlah {satuan}", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
+    xaxis=dict(title="", showgrid=False, fixedrange=True),
     hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
 )
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 st.markdown("</div>", unsafe_allow_html=True)
 
 # ==========================================
@@ -480,12 +483,15 @@ with col_l:
             text_auto=",.0f", color="Total", color_continuous_scale="Blues"
         )
         fig_bar.update_layout(
-            plot_bgcolor="white", paper_bgcolor="white",
-            margin=dict(l=10, r=20, t=10, b=10), height=330,
-            coloraxis_showscale=False, xaxis_title=satuan, yaxis_title=""
+            plot_bgcolor="white",
+            paper_bgcolor="white",
+            margin=dict(l=10, r=10, t=10, b=10),
+            height=320,
+            xaxis=dict(title="", fixedrange=True),
+            yaxis=dict(title="", fixedrange=True),
+            hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
         )
-        fig_bar.update_traces(textposition="outside")
-        st.plotly_chart(fig_bar, use_container_width=True)
+        st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
     st.markdown("</div>", unsafe_allow_html=True)
 
 with col_r:
@@ -498,12 +504,16 @@ with col_r:
             go.Bar(name="Datang (Masuk)", x=[format_h(h) for h in df_utama["H"]], y=df_utama["Datang"], marker_color="#10b981"),
         ])
         fig_flow.update_layout(
-            barmode="group", plot_bgcolor="white", paper_bgcolor="white",
-            margin=dict(l=10, r=10, t=10, b=10), height=300,
+            plot_bgcolor="white",
+            paper_bgcolor="white",
+            margin=dict(l=10, r=10, t=20, b=10),
+            height=320,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
-            yaxis=dict(title=satuan, gridcolor="#f1f5f9")
+            xaxis=dict(title="", fixedrange=True),
+            yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
+            hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
         )
-        st.plotly_chart(fig_flow, use_container_width=True)
+        st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
         st.caption(f"Total Berangkat: **{fmt_id(tot_b)}** | Total Datang: **{fmt_id(tot_d)}**")
         st.markdown("</div>", unsafe_allow_html=True)
     else:
