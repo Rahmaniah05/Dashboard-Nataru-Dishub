@@ -28,14 +28,63 @@ st.markdown("""
 <style>
     .stApp { background-color: #f4f7fb; }
     .header-banner {
-        background: linear-gradient(135deg, #0b2e59 0%, #0d6efd 100%);
-        color: white; padding: 20px 26px; border-radius: 16px;
-        box-shadow: 0 4px 18px rgba(11, 46, 89, 0.16); margin-bottom: 12px;
-        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        background: linear-gradient(135deg, #071e3d 0%, #0b3d7a 48%, #0d6efd 100%);
+        color: white;
+        padding: 28px 36px;
+        border-radius: 20px;
+        box-shadow: 0 10px 28px rgba(7, 30, 61, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
     }
     .header-center { flex: 1; text-align: center; }
-    .header-title { font-size: 26px; font-weight: 800; margin: 0; line-height: 1.2; }
-    .header-sub { font-size: 14px; opacity: 0.92; margin: 6px 0 0 0; }
+    .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 4px 14px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+    }
+    .header-title {
+        font-size: 32px;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1.15;
+        letter-spacing: -0.3px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .header-sub {
+        font-size: 15px;
+        opacity: 0.92;
+        margin: 8px 0 0 0;
+        font-weight: 400;
+    }
+    .header-logo-wrap {
+        flex: 0 0 auto;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 6px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .header-logo {
+        height: 86px;
+        width: auto;
+        border-radius: 10px;
+        display: block;
+    }
     .update-pill {
         display: inline-block; background: #eef2ff; color: #0b2e59;
         border: 1px solid #c7d2fe; padding: 6px 14px; border-radius: 20px;
@@ -89,10 +138,10 @@ st.markdown("""
     }
     div.stButton > button:hover { border-color: #0d6efd; color: #0d6efd; background: #eff6ff; }
     @media (max-width: 640px) {
-        .header-banner { padding: 14px 16px; gap: 10px; }
-        .header-title { font-size: 18px; }
+        .header-banner { padding: 16px 14px; gap: 10px; }
+        .header-title { font-size: 20px; }
         .header-sub { font-size: 12px; }
-        .header-logo { height: 46px !important; }
+        .header-logo { height: 52px !important; }
     }
 </style>
 """, unsafe_allow_html=True)
