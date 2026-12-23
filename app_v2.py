@@ -174,6 +174,11 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+def img_to_base64(path):
+    p = Path(path)
+    if p.exists():
+        return base64.b64encode(p.read_bytes()).decode()
+    return ""
 
 # ==========================================
 # 3. KONEKSI GOOGLE SHEETS (AUTO-UPDATE 30 DETIK)
