@@ -3,14 +3,13 @@ import json
 from datetime import datetime, timezone, timedelta
 import pandas as pd
 import gspread
+import tomllib
 from google.oauth2.service_account import Credentials
 
 # ID Google Sheets
 SHEET_DARAT_ID = "1qswWMmqKDFF-EXifrB70soPHsfOO3NFdqTIgiwN8kVo"
 SHEET_LAUT_ID = "1lkMLuR2-dJvlwFbPm9CDBWD3qYsQ252YS-tlAaXe13g"
 SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
-
-import tomllib
 
 def get_client():
     raw_secret = os.environ.get("GCP_SERVICE_ACCOUNT", "").strip()
