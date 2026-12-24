@@ -167,7 +167,7 @@ st.markdown("""
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
     }
 
-/* TOMBOL KALENDER 2 BARIS (SEPERTI REFERENSI: 18 / H-7) */
+/* TOMBOL KALENDER 2 BARIS */
     div.stButton > button {
         width: 100%;
         border-radius: 10px;
@@ -177,16 +177,20 @@ st.markdown("""
         font-weight: 800;
         font-size: 11px;
         padding: 6px 2px;
-        line-height: 1.25;
-        white-space: pre-line;
+        line-height: 1.3;
         box-shadow: 0 1px 3px rgba(4, 28, 84, 0.05);
+    }
+    div.stButton > button p {
+        white-space: pre-line !important;
+        margin: 0 !important;
+        text-align: center;
     }
     div.stButton > button:hover {
         border-color: #d4af37;
         background: #fffbeb;
         color: #041c54;
     }
-    /* TOMBOL TANGGAL YANG SEDANG AKTIF (BINGKAI EMAS TEGAS) */
+    /* TOMBOL TANGGAL YANG SEDANG AKTIF */
     div.stButton > button[kind="primary"] {
         background: #fffbeb;
         border: 2px solid #d4af37;
