@@ -116,33 +116,34 @@ st.markdown("""
         box-shadow: 0 4px 14px rgba(4, 28, 84, 0.05);
     }
 
-    /* JUDUL GRAFIK (MENYATU & RAPI) */
+/* BAR JUDUL GRAFIK (NAVY–EMAS, MENYATU DENGAN KONTEN DI BAWAHNYA) */
     .chart-box {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
-        padding: 12px 20px;
-        border-radius: 12px;
+        padding: 11px 18px;
+        border-radius: 12px 12px 4px 4px;
         border-bottom: 3px solid #d4af37;
-        box-shadow: 0 4px 12px rgba(4, 28, 84, 0.14);
-        margin-bottom: 10px;
+        box-shadow: 0 3px 10px rgba(4, 28, 84, 0.14);
+        margin-bottom: 6px;
     }
     .chart-title {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 800;
         color: #ffffff;
         margin: 0;
-        letter-spacing: 0.2px;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
     }
     /* KOTAK KETERANGAN VOLUME (TERPISAH & BERSIH) */
     .legend-kal {
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-left: 4px solid #d4af37;
-        border-radius: 10px;
-        padding: 10px 16px;
-        font-size: 12.5px;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 12px;
         color: #334155;
-        margin-bottom: 12px;
-        box-shadow: 0 2px 8px rgba(4, 28, 84, 0.04);
+        margin-bottom: 10px;
+        box-shadow: 0 1px 4px rgba(4, 28, 84, 0.04);
     }
 
     /* KARTU KONTAK DARURAT */
@@ -166,14 +167,31 @@ st.markdown("""
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
     }
 
-    /* TOMBOL KALENDER (FONT DIPERKECIL SEDIKIT BIAR TIDAK TERPOTONG) */
+/* TOMBOL KALENDER 2 BARIS (SEPERTI REFERENSI: 18 / H-7) */
     div.stButton > button {
-        width: 100%; border-radius: 10px; border: 1px solid #cbd5e1;
-        background: #ffffff; color: #041c54; font-weight: 700; font-size: 10.5px;
-        padding: 6px 2px; line-height: 1.25; white-space: pre-line;
+        width: 100%;
+        border-radius: 10px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #041c54;
+        font-weight: 800;
+        font-size: 11px;
+        padding: 6px 2px;
+        line-height: 1.25;
+        white-space: pre-line;
+        box-shadow: 0 1px 3px rgba(4, 28, 84, 0.05);
     }
     div.stButton > button:hover {
-        border-color: #d4af37; color: #041c54; background: #fffbeb;
+        border-color: #d4af37;
+        background: #fffbeb;
+        color: #041c54;
+    }
+    /* TOMBOL TANGGAL YANG SEDANG AKTIF (BINGKAI EMAS TEGAS) */
+    div.stButton > button[kind="primary"] {
+        background: #fffbeb;
+        border: 2px solid #d4af37;
+        color: #041c54;
+        box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
     }
 
     @media (max-width: 640px) {
@@ -543,18 +561,29 @@ st.markdown(f"""
 cols1 = st.columns(10)
 for idx, h in enumerate(range(-7, 3)):
     dot = get_dot(h_val_map.get(h), avg_utama)
+    is_aktif = (st.session_state.selected_h == h)
     with cols1[idx]:
-        if st.button(f"{dot} {25 + h} Des\n{format_h(h)}", key=f"v2_btn_{h}"):
+        if st.button(
+            f"{dot} {25 + h}\n{format_h(h)}",
+            key=f"v2_btn_{h}",
+            type="primary" if is_aktif else "secondary",
+            use_container_width=True
+        ):
             st.session_state.selected_h = h if st.session_state.selected_h != h else None
             st.rerun()
 
 cols2 = st.columns(10)
 for idx, h in enumerate(range(3, 13)):
     tgl_num = (25 + h) if (25 + h) <= 31 else (25 + h - 31)
-    bln = "Des" if (25 + h) <= 31 else "Jan"
     dot = get_dot(h_val_map.get(h), avg_utama)
+    is_aktif = (st.session_state.selected_h == h)
     with cols2[idx]:
-        if st.button(f"{dot} {tgl_num:02d} {bln}\n{format_h(h)}", key=f"v2_btn_{h}"):
+        if st.button(
+            f"{dot} {tgl_num:02d}\n{format_h(h)}",
+            key=f"v2_btn_{h}",
+            type="primary" if is_aktif else "secondary",
+            use_container_width=True
+        ):
             st.session_state.selected_h = h if st.session_state.selected_h != h else None
             st.rerun()
 
