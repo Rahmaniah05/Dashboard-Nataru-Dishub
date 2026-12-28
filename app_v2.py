@@ -25,11 +25,6 @@ SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 # 2. CUSTOM CSS
 # ==========================================
 st.markdown("""
-/* Ratakan kiri label sumbu Y pada grafik batang Plotly */
-    .js-plotly-plot .yaxislayer-above .ytick text {
-        text-anchor: start !important;
-        transform: translateX(-115px);
-    }
 <style>
     .stApp { background-color: #f1f5f9; }
 
