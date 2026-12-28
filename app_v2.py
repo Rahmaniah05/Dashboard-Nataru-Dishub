@@ -647,29 +647,49 @@ for h in range(-7, 13):
 st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
 st.markdown('<div class="chart-box" style="margin-top:14px;"><div class="chart-title"> Grafik Tren Harian (Perbandingan Tahun)</div></div>', unsafe_allow_html=True)
 
+label_judul_tren = "KENDARAAN" if "Tol" in moda else "PENUMPANG"
+st.markdown(
+    f'<div class="chart-box"><div class="chart-title">📈 PERBANDINGAN {label_judul_tren} HARIAN: 2026/2027 VS TAHUN LALU</div></div>',
+    unsafe_allow_html=True
+)
+
 fig = go.Figure()
-colors = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
-for i, p in enumerate(sorted(df_plot["Periode"].unique(), reverse=True)):
-    sub = df_plot[df_plot["Periode"] == p].sort_values("H")
+periode_list = sorted(df_plot["Periode"].unique(), reverse=True)
+
+for i, p in enumerate(periode_list):
+    sub = df_plot[df_plot["Periode"] == p].sort_values("H").copy()
+    
+    # Buang angka 0 di akhir periode berjalan (biar garis tidak terjun bebas)
+    if i == 0:
+        sub = sub[sub["Total"] > 0]
+        color, width, dash, visible = "#0d6efd", 3.5, "solid", True        # 2026/2027 tegas
+    elif i == 1:
+        color, width, dash, visible = "#f59e0b", 2.5, "dash", True         # 2025/2026 emas putus-putus
+    else:
+        warna_lama = ["#94a3b8", "#64748b", "#cbd5e1"]
+        color = warna_lama[(i - 2) % len(warna_lama)]
+        width, dash, visible = 1.8, "dot", "legendonly"                    # Tahun lama disembunyikan dulu
+
     fig.add_trace(go.Scatter(
         x=[format_h(h) for h in sub["H"]],
         y=sub["Total"],
         mode="lines+markers",
-        name=f"{p}",  # <-- lebih pendek, tanpa kata "Nataru"
-        line=dict(color=colors[i % len(colors)], width=3.5 if i == 0 else 2.5, dash="solid" if i == 0 else "dash", shape="spline"),
-        marker=dict(size=8 if i == 0 else 6),
+        name=f"{p}",
+        visible=visible,
+        line=dict(color=color, width=width, dash=dash, shape="spline"),
+        marker=dict(size=8 if i == 0 else 5),
         hovertemplate=f"<b>%{{x}}</b><br>{p}: %{{y:,.0f}} {satuan}<extra></extra>"
     ))
 
 if st.session_state.selected_h is not None:
-    fig.add_vline(x=format_h(st.session_state.selected_h), line_width=2.5, line_dash="dot", line_color="#0b2e59")
+    fig.add_vline(x=format_h(st.session_state.selected_h), line_width=2, line_dash="dot", line_color="#041c54")
 
 fig.update_layout(
     hovermode="x unified",
     plot_bgcolor="white",
     paper_bgcolor="white",
     margin=dict(l=10, r=10, t=30, b=10),
-    height=350,
+    height=340,
     legend=dict(
         orientation="h",
         yanchor="bottom",
@@ -685,7 +705,7 @@ fig.update_layout(
     hoverlabel=dict(bgcolor="#041c54", font_size=12.5, font_color="white")
 )
 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
-st.caption("💡 **Tips:** Ketuk nama tahun di bagian atas grafik (misal: *Nataru 2024/2025*) untuk menyembunyikan atau memunculkan garis perbandingan.")
+st.caption("💡 **Tips:** Secara default menampilkan **2026/2027 vs 2025/2026** agar lebih mudah dibaca. Klik tahun lain di atas grafik (misal: `2024/2025`) untuk memunculkan perbandingannya.")
 st.markdown("</div>", unsafe_allow_html=True)
 
 # ==========================================
