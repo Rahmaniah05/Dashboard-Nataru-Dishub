@@ -555,9 +555,11 @@ if not df_loc.empty and p_utama:
 
     st.markdown(f"""
     <div class="insight-box">
-        <b>💡 Ringkasan & Tips Perjalanan:</b><br>
-- Titik paling ramai pada periode <b>{p_utama}</b> adalah <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).<br>
-- Puncak pergerakan tertinggi sejauh ini terjadi pada <b>{puncak_h}</b>.{puncak_banding_text} Untuk perjalanan lebih nyaman, pertimbangkan berangkat di luar hari puncak.
+        <div style="font-size:14.5px;font-weight:800;color:#041c54;margin-bottom:8px;">💡 Ringkasan & Tips Perjalanan</div>
+        <ul style="margin:0;padding-left:20px;line-height:1.6;font-size:13.5px;color:#1e293b;">
+            <li style="margin-bottom:4px;">Titik paling ramai pada periode <b>{p_utama}</b> adalah <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>
+            <li>Puncak pergerakan tertinggi sejauh ini terjadi pada <b>{puncak_h}</b>.{puncak_banding_text} Untuk perjalanan lebih nyaman, pertimbangkan berangkat di luar hari puncak.</li>
+        </ul>
     </div>
     """, unsafe_allow_html=True)
 
@@ -581,7 +583,7 @@ else:
 
 st.markdown(f"""
 <div class="chart-box">
-    <div class="chart-title">📅 Kalender Kepadatan & Tren Harian (Klik Tanggal untuk Sorot)</div>
+    <div class="chart-title">📅 Kalender Kepadatan (Klik Tanggal untuk Sorot)</div>
 </div>
 <div class="legend-kal">{legend_text}</div>
 """, unsafe_allow_html=True)
@@ -635,7 +637,7 @@ for h in range(-7, 13):
         f'</a>'
     )
 
-st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
+st.markdown('<div class="chart-box" style="margin-top:14px;"><div class="chart-title">📈 Grafik Tren Harian (Perbandingan Tahun)</div></div>', unsafe_allow_html=True)
 
 fig = go.Figure()
 colors = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
