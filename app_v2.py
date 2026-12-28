@@ -636,7 +636,7 @@ for h in range(-7, 13):
         f'padding:1px 6px;border-radius:999px;margin-top:2px;line-height:1.2;">{lbl_h}</span>'
         f'</a>'
     )
-
+st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
 st.markdown('<div class="chart-box" style="margin-top:14px;"><div class="chart-title">📈 Grafik Tren Harian (Perbandingan Tahun)</div></div>', unsafe_allow_html=True)
 
 fig = go.Figure()
