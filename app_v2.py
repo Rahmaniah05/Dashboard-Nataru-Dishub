@@ -506,7 +506,7 @@ with c1:
         badge_html = f'<span class="kpi-badge-neutral">{satuan}</span>'
     st.markdown(f"""
     <div class="kpi-card" style="border-top-color:#0d6efd;">
-        <div class="kpi-label">Total {p_utama}</div>
+        <div class="kpi-label">Total {satuan} ({p_utama})</div>
         <div class="kpi-value">{fmt_id(tot_utama)}</div>
         {badge_html}
     </div>
@@ -515,16 +515,16 @@ with c1:
 with c2:
     st.markdown(f"""
     <div class="kpi-card" style="border-top-color:#10b981;">
-        <div class="kpi-label">Rata-rata Harian</div>
+        <div class="kpi-label">Rata-rata {satuan} / Hari</div>
         <div class="kpi-value">{fmt_id(avg_utama)}</div>
-        <span class="kpi-badge-neutral">{satuan} / hari</span>
+        <span class="kpi-badge-neutral">Selama periode {p_utama}</span>
     </div>
     """, unsafe_allow_html=True)
 
 with c3:
     st.markdown(f"""
     <div class="kpi-card" style="border-top-color:#f59e0b;">
-        <div class="kpi-label">Puncak Arus ({p_utama})</div>
+        <div class="kpi-label">Puncak Arus {satuan} ({p_utama})</div>
         <div class="kpi-value">{puncak_h}</div>
         <span class="kpi-badge-neutral">{fmt_id(puncak_val)} {satuan}</span>
     </div>
@@ -533,9 +533,10 @@ with c3:
 with c4:
     top_loc_name = df_loc.iloc[-1][loc_col] if not df_loc.empty else "-"
     top_loc_val = df_loc.iloc[-1]["Total"] if not df_loc.empty else 0
+    label_titik = "Terminal Terpadat" if "Moda Darat" in moda else ("Kapal Terpadat" if "Moda Laut" in moda else "Gerbang Tol Terpadat")
     st.markdown(f"""
     <div class="kpi-card" style="border-top-color:#6366f1;">
-        <div class="kpi-label">Lokasi Terpadat</div>
+        <div class="kpi-label">{label_titik}</div>
         <div class="kpi-value" style="font-size:17px; margin:10px 0 8px 0;">{top_loc_name}</div>
         <span class="kpi-badge-neutral">{fmt_id(top_loc_val)} {satuan}</span>
     </div>
