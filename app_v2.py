@@ -764,15 +764,19 @@ with col_r:
         fig_flow.update_traces(
             hovertemplate=f"<b>%{{y}}</b><br>%{{fullData.name}} ({label_var}): %{{x:,.0f}} {satuan}<extra></extra>"
         )
+        fig_flow.update_traces(
+            hovertemplate=f"%{{x:,.0f}} {satuan}<extra>%{{fullData.name}}</extra>"
+        )
         fig_flow.update_layout(
+            hovermode="y unified",
             plot_bgcolor="white",
             paper_bgcolor="white",
             margin=dict(l=10, r=10, t=30, b=10),
             height=350,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title=""),
-            xaxis=dict(title=f"Jumlah {label_var} ({satuan})", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
+            xaxis=dict(title=f"Jumlah {satuan}", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
             yaxis=dict(title="", fixedrange=True),
-            hoverlabel=dict(bgcolor="#041c54", font_size=13, font_color="white")
+            hoverlabel=dict(bgcolor="#041c54", font_size=12.5, font_color="white")
         )
         st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
         st.caption(f"💡 **Tips:** Ketuk **Berangkat** atau **Datang** di atas grafik untuk fokus pada salah satu arus {label_var.lower()}.")
