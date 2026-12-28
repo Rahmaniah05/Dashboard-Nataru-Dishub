@@ -673,27 +673,27 @@ with col_r:
                 pct = (r["Total"] / total_semua_rute * 100) if total_semua_rute > 0 else 0
                 badge_bg = "#fef3c7" if i <= 2 else "#f1f5f9"
                 badge_col = "#92400e" if i <= 2 else "#475569"
-                rows_html += f"""
-                <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-bottom:1px solid #f1f5f9; gap:10px;">
-                    <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
-                        <span style="background:{badge_bg}; color:{badge_col}; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; flex-shrink:0;">#{i}</span>
-                        <span style="font-size:12.5px; font-weight:700; color:#041c54; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{r['Rute']}</span>
-                    </div>
-                    <div style="text-align:right; flex-shrink:0;">
-                        <span style="font-size:13px; font-weight:800; color:#041c54;">{fmt_id(r['Total'])}</span>
-                        <span style="font-size:11px; color:#64748b; margin-left:4px;">({pct:.1f}%)</span>
-                    </div>
-                </div>
-                """
-            st.markdown(f"""
-            <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; max-height:350px; overflow-y:auto; box-shadow:0 2px 8px rgba(4,28,84,0.04);">
-                <div style="display:flex; justify-content:space-between; padding:8px 12px; background:#f8fafc; border-bottom:1.5px solid #e2e8f0; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.5px;">
-                    <span>Rute (Asal → Tujuan)</span>
-                    <span>Penumpang (%)</span>
-                </div>
-                {rows_html}
-            </div>
-            """, unsafe_allow_html=True)
+                rows_html += (
+                    f'<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #f1f5f9;gap:10px;">'
+                    f'<div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">'
+                    f'<span style="background:{badge_bg};color:{badge_col};font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;flex-shrink:0;">#{i}</span>'
+                    f'<span style="font-size:12.5px;font-weight:700;color:#041c54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{r["Rute"]}</span>'
+                    f'</div>'
+                    f'<div style="text-align:right;flex-shrink:0;">'
+                    f'<span style="font-size:13px;font-weight:800;color:#041c54;">{fmt_id(r["Total"])}</span>'
+                    f'<span style="font-size:11px;color:#64748b;margin-left:4px;">({pct:.1f}%)</span>'
+                    f'</div></div>'
+                )
+
+            tabel_html = (
+                '<div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;max-height:350px;overflow-y:auto;box-shadow:0 2px 8px rgba(4,28,84,0.04);">'
+                '<div style="display:flex;justify-content:space-between;padding:8px 12px;background:#f8fafc;border-bottom:1.5px solid #e2e8f0;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">'
+                '<span>Rute (Asal → Tujuan)</span><span>Penumpang (%)</span>'
+                '</div>'
+                f'{rows_html}'
+                '</div>'
+            )
+            st.markdown(tabel_html, unsafe_allow_html=True)
             st.caption("💡 **Info:** Menampilkan peringkat total **Penumpang** dan persentase porsi per rute **Pelabuhan Asal → Tujuan**.")
         else:
             st.info("Belum ada data rute pelabuhan untuk periode ini.")
