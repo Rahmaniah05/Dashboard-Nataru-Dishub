@@ -198,23 +198,29 @@ st.markdown("""
         box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
     }
 
-    /* PAKSA 5 KOLOM SEJAJAR DI HP UNTUK KALENDER */
+    /* GRID KALENDER: 10 KOLOM DI LAPTOP, 5 KOLOM x 4 BARIS DI HP */
+    .kal-grid {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 6px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 8px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(4, 28, 84, 0.04);
+    }
     @media (max-width: 640px) {
-        div[data-testid="stHorizontalBlock"]:has(div[data-testid="column"]:nth-child(5)) {
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            gap: 4px !important;
+        .kal-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 4px;
+            padding: 6px;
         }
-        div[data-testid="stHorizontalBlock"]:has(div[data-testid="column"]:nth-child(5)) > div[data-testid="column"] {
-            flex: 1 1 20% !important;
-            width: 20% !important;
-            min-width: 0 !important;
-        }
-        div.stButton > button {
-            padding: 5px 1px !important;
-            font-size: 10px !important;
-        }
+        .header-banner { padding: 16px 14px; gap: 10px; }
+        .header-title { font-size: 20px; }
+        .header-sub { font-size: 12px; }
+        .header-logo-dishub { height: 52px; }
+        .header-logo-aceh { height: 50px; width: 50px; }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -580,38 +586,56 @@ st.markdown(f"""
 <div class="legend-kal">{legend_text}</div>
 """, unsafe_allow_html=True)
 
-from datetime import datetime
+# Ambil tanggal yang diklik dari URL (?h=...)
+qp_h = st.query_params.get("h")
+if qp_h is not None:
+    try:
+        h_baru = int(qp_h)
+        st.session_state.selected_h = None if st.session_state.selected_h == h_baru else h_baru
+    except ValueError:
+        pass
+    st.query_params.clear()
 
-# Deteksi otomatis tanggal hari ini (H-...)
+# Deteksi tanggal hari ini (H+3) tanpa teks "HARI INI"
 hari_ini = pd.Timestamp.now().normalize()
 _, h_hari_ini = assign_nataru_label(hari_ini)
 
-# Susun 20 hari (H-7 s.d. H+12) menjadi 4 baris x 5 kolom
-semua_h = list(range(-7, 13))
-for baris in range(4):
-    cols = st.columns(5)
-    for idx in range(5):
-        h = semua_h[baris * 5 + idx]
-        tgl_num = (25 + h) if (25 + h) <= 31 else (25 + h - 31)
-        dot = get_dot(h_val_map.get(h), avg_utama)
-        is_aktif = (st.session_state.selected_h == h)
-        is_today = (h == h_hari_ini)
+# Render grid kalender HTML murni (10x2 laptop, 5x4 HP)
+items_html = ""
+for h in range(-7, 13):
+    tgl_num = (25 + h) if (25 + h) <= 31 else (25 + h - 31)
+    lbl_h = format_h(h)
+    val = h_val_map.get(h)
+    is_aktif = (st.session_state.selected_h == h)
+    is_today = (h == h_hari_ini)
 
-        # Tambah penanda kecil khusus hari ini
-        if is_today:
-            label = f"{dot} {tgl_num:02d} •\n{format_h(h)} (HARI INI)" if not is_aktif else f"{dot} {tgl_num:02d} ★\n{format_h(h)} (HARI INI)"
-        else:
-            label = f"{dot} {tgl_num:02d}\n{format_h(h)}"
+    if val is None:
+        chip_bg, chip_col = "#f1f5f9", "#64748b"
+    elif avg_utama > 0 and (val / avg_utama) >= 1.2:
+        chip_bg, chip_col = "#fee2e2", "#991b1b"
+    elif avg_utama > 0 and (val / avg_utama) >= 0.85:
+        chip_bg, chip_col = "#fef3c7", "#92400e"
+    else:
+        chip_bg, chip_col = "#dcfce7", "#166534"
 
-        with cols[idx]:
-            if st.button(
-                label,
-                key=f"v2_btn_{h}",
-                type="primary" if (is_aktif or is_today) else "secondary",
-                use_container_width=True
-            ):
-                st.session_state.selected_h = h if st.session_state.selected_h != h else None
-                st.rerun()
+    if is_aktif:
+        box_style = "border:2px solid #d4af37;background:#fffbeb;box-shadow:0 2px 6px rgba(212,175,55,0.28);"
+        chip_bg, chip_col = "#041c54", "#f3d57a"
+    elif is_today:
+        box_style = "border:2px solid #041c54;background:#eff6ff;"
+    else:
+        box_style = "border:1px solid transparent;background:#ffffff;"
+
+    items_html += (
+        f'<a href="?h={h}" target="_self" style="text-decoration:none;display:flex;flex-direction:column;'
+        f'align-items:center;justify-content:center;padding:5px 2px;border-radius:10px;{box_style}">'
+        f'<span style="font-size:12px;font-weight:800;color:#041c54;line-height:1.15;">{tgl_num:02d}</span>'
+        f'<span style="font-size:10px;font-weight:700;background:{chip_bg};color:{chip_col};'
+        f'padding:1px 6px;border-radius:999px;margin-top:2px;line-height:1.2;">{lbl_h}</span>'
+        f'</a>'
+    )
+
+st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
 
 fig = go.Figure()
 colors = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
