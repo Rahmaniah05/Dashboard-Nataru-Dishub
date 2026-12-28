@@ -690,15 +690,19 @@ with col_l:
             orientation="h",
             category_orders={loc_col: urutan_loc},
         )
+        fig_bar.update_traces(
+            hovertemplate=f"%{{x:,.0f}} {satuan}<extra>%{{fullData.name}}</extra>"
+        )
         fig_bar.update_layout(
+            hovermode="y unified",
             plot_bgcolor="white",
             paper_bgcolor="white",
             margin=dict(l=10, r=10, t=30, b=10),
             height=350,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title=""),
-            xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9"),
+            xaxis=dict(title=f"Jumlah {satuan}", fixedrange=True, gridcolor="#f1f5f9"),
             yaxis=dict(title="", fixedrange=True),
-            hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
+            hoverlabel=dict(bgcolor="#041c54", font_size=12.5, font_color="white")
         )
         st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
         st.caption("💡 **Tips:** Ketuk nama tahun di atas grafik untuk menyembunyikan atau memunculkan perbandingannya.")
