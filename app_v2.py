@@ -704,7 +704,7 @@ fig.update_layout(
     hoverlabel=dict(bgcolor="#041c54", font_size=12.5, font_color="white")
 )
 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
-st.caption("💡 **Tips:** Secara default menampilkan **2026/2027 vs 2025/2026** agar lebih mudah dibaca. Klik tahun lain di atas grafik (misal: `2024/2025`) untuk memunculkan perbandingannya.")
+st.caption("💡 **Tips:** Ketuk nama tahun di atas grafik untuk menyembunyikan atau memunculkan perbandingannya.")
 st.markdown("</div>", unsafe_allow_html=True)
 
 # ==========================================
