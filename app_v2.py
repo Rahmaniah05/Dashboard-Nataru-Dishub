@@ -580,34 +580,38 @@ st.markdown(f"""
 <div class="legend-kal">{legend_text}</div>
 """, unsafe_allow_html=True)
 
-cols1 = st.columns(10)
-for idx, h in enumerate(range(-7, 3)):
-    dot = get_dot(h_val_map.get(h), avg_utama)
-    is_aktif = (st.session_state.selected_h == h)
-    with cols1[idx]:
-        if st.button(
-            f"{dot} {25 + h}\n{format_h(h)}",
-            key=f"v2_btn_{h}",
-            type="primary" if is_aktif else "secondary",
-            use_container_width=True
-        ):
-            st.session_state.selected_h = h if st.session_state.selected_h != h else None
-            st.rerun()
+from datetime import datetime
 
-cols2 = st.columns(10)
-for idx, h in enumerate(range(3, 13)):
-    tgl_num = (25 + h) if (25 + h) <= 31 else (25 + h - 31)
-    dot = get_dot(h_val_map.get(h), avg_utama)
-    is_aktif = (st.session_state.selected_h == h)
-    with cols2[idx]:
-        if st.button(
-            f"{dot} {tgl_num:02d}\n{format_h(h)}",
-            key=f"v2_btn_{h}",
-            type="primary" if is_aktif else "secondary",
-            use_container_width=True
-        ):
-            st.session_state.selected_h = h if st.session_state.selected_h != h else None
-            st.rerun()
+# Deteksi otomatis tanggal hari ini (H-...)
+hari_ini = pd.Timestamp.now().normalize()
+_, h_hari_ini = assign_nataru_label(hari_ini)
+
+# Susun 20 hari (H-7 s.d. H+12) menjadi 4 baris x 5 kolom
+semua_h = list(range(-7, 13))
+for baris in range(4):
+    cols = st.columns(5)
+    for idx in range(5):
+        h = semua_h[baris * 5 + idx]
+        tgl_num = (25 + h) if (25 + h) <= 31 else (25 + h - 31)
+        dot = get_dot(h_val_map.get(h), avg_utama)
+        is_aktif = (st.session_state.selected_h == h)
+        is_today = (h == h_hari_ini)
+
+        # Tambah penanda kecil khusus hari ini
+        if is_today:
+            label = f"{dot} {tgl_num:02d} •\n{format_h(h)} (HARI INI)" if not is_aktif else f"{dot} {tgl_num:02d} ★\n{format_h(h)} (HARI INI)"
+        else:
+            label = f"{dot} {tgl_num:02d}\n{format_h(h)}"
+
+        with cols[idx]:
+            if st.button(
+                label,
+                key=f"v2_btn_{h}",
+                type="primary" if (is_aktif or is_today) else "secondary",
+                use_container_width=True
+            ):
+                st.session_state.selected_h = h if st.session_state.selected_h != h else None
+                st.rerun()
 
 fig = go.Figure()
 colors = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
