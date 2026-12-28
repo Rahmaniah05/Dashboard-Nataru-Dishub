@@ -25,6 +25,11 @@ SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 # 2. CUSTOM CSS
 # ==========================================
 st.markdown("""
+/* Ratakan kiri label sumbu Y pada grafik batang Plotly */
+    .js-plotly-plot .yaxislayer-above .ytick text {
+        text-anchor: start !important;
+        transform: translateX(-115px);
+    }
 <style>
     .stApp { background-color: #f1f5f9; }
 
@@ -654,20 +659,19 @@ st.markdown(
 
 fig = go.Figure()
 periode_list = sorted(df_plot["Periode"].unique(), reverse=True)
+warna_periode = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]  # Biru, Merah, Hijau, Oranye, Ungu
 
 for i, p in enumerate(periode_list):
     sub = df_plot[df_plot["Periode"] == p].sort_values("H").copy()
-    
+
     # Buang angka 0 di akhir periode berjalan (biar garis tidak terjun bebas)
     if i == 0:
         sub = sub[sub["Total"] > 0]
-        color, width, dash, visible = "#0d6efd", 3.5, "solid", True        # 2026/2027 tegas
-    elif i == 1:
-        color, width, dash, visible = "#f59e0b", 2.5, "dash", True         # 2025/2026 emas putus-putus
+        width, visible = 3.5, True         # 2026/2027 paling tebal
     else:
-        warna_lama = ["#94a3b8", "#64748b", "#cbd5e1"]
-        color = warna_lama[(i - 2) % len(warna_lama)]
-        width, dash, visible = 1.8, "dot", "legendonly"                    # Tahun lama disembunyikan dulu
+        width, visible = 2.2, True         # Tahun lainnya warna-warni & tampil semua
+
+    color = warna_periode[i % len(warna_periode)]
 
     fig.add_trace(go.Scatter(
         x=[format_h(h) for h in sub["H"]],
@@ -675,7 +679,7 @@ for i, p in enumerate(periode_list):
         mode="lines+markers",
         name=f"{p}",
         visible=visible,
-        line=dict(color=color, width=width, dash=dash, shape="spline"),
+        line=dict(color=color, width=width, dash="solid", shape="spline"),  # Semua solid (tidak putus-putus)
         marker=dict(size=8 if i == 0 else 5),
         hovertemplate=f"<b>%{{x}}</b><br>{p}: %{{y:,.0f}} {satuan}<extra></extra>"
     ))
@@ -712,18 +716,26 @@ st.markdown("</div>", unsafe_allow_html=True)
 # ==========================================
 col_l, col_r = st.columns(2)
 with col_l:
-    st.markdown(f'<div class="chart-box"><div class="chart-title"> {loc_title} (Perbandingan Tahun)</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="chart-box"><div class="chart-title"> {loc_title} (Perbandingan Tahun)</div></div>', unsafe_allow_html=True)
     if not df_loc_all.empty and loc_col in df_loc_all.columns:
-        urutan_loc = df_loc_all.groupby(loc_col)["Total"].sum().sort_values(ascending=True).tail(10).index.tolist()
-        df_loc_top = df_loc_all[df_loc_all[loc_col].isin(urutan_loc)].copy()
+        import re
+        def bersihkan_label(teks):
+            return re.sub(r'^(Terminal|Gerbang\s+Tol|Gerbang)\s+', '', str(teks), flags=re.IGNORECASE).strip()
+
+        df_loc_clean = df_loc_all.copy()
+        df_loc_clean["Label_Bersih"] = df_loc_clean[loc_col].apply(bersihkan_label)
+
+        urutan_loc = df_loc_clean.groupby("Label_Bersih")["Total"].sum().sort_values(ascending=True).tail(10).index.tolist()
+        df_loc_top = df_loc_clean[df_loc_clean["Label_Bersih"].isin(urutan_loc)].copy()
+
         fig_bar = px.bar(
             df_loc_top,
             x="Total",
-            y=loc_col,
+            y="Label_Bersih",
             color="Periode",
             barmode="group",
             orientation="h",
-            category_orders={loc_col: urutan_loc},
+            category_orders={"Label_Bersih": urutan_loc},
         )
         fig_bar.update_traces(
             hovertemplate=f"%{{x:,.0f}} {satuan}<extra>%{{fullData.name}}</extra>"
@@ -745,7 +757,12 @@ with col_l:
                 font=dict(size=11)
             ),
             xaxis=dict(title=f"Jumlah {satuan}", fixedrange=True, gridcolor="#f1f5f9"),
-            yaxis=dict(title="", fixedrange=True),
+            yaxis=dict(
+                title="",
+                fixedrange=True,
+                automargin=True,
+                tickfont=dict(size=12, color="#041c54")
+            ),
             hoverlabel=dict(bgcolor="#041c54", font_size=12.5, font_color="white")
         )
         st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
