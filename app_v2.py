@@ -494,6 +494,9 @@ max_row = df_utama.sort_values("Total", ascending=False).head(1) if not df_utama
 puncak_h = format_h(int(max_row["H"].values[0])) if not max_row.empty else "-"
 puncak_val = max_row["Total"].values[0] if not max_row.empty else 0
 
+kpi_style_base = "background:linear-gradient(145deg,#ffffff 0%,#f8fafc 100%);border:1px solid #e2e8f0;border-top:4px solid #041c54;position:relative;overflow:hidden;"
+kpi_style_gold = "background:linear-gradient(145deg,#ffffff 0%,#fffbeb 100%);border:1px solid #fde68a;border-top:4px solid #d4af37;position:relative;overflow:hidden;"
+
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     if p_banding:
@@ -505,7 +508,8 @@ with c1:
     else:
         badge_html = f'<span class="kpi-badge-neutral">{satuan}</span>'
     st.markdown(f"""
-    <div class="kpi-card" style="border-top-color:#0d6efd;">
+    <div class="kpi-card" style="{kpi_style_base}">
+        <div style="position:absolute;right:14px;top:12px;font-size:26px;opacity:0.15;">📊</div>
         <div class="kpi-label">Total {satuan} ({p_utama})</div>
         <div class="kpi-value">{fmt_id(tot_utama)}</div>
         {badge_html}
@@ -514,7 +518,8 @@ with c1:
 
 with c2:
     st.markdown(f"""
-    <div class="kpi-card" style="border-top-color:#10b981;">
+    <div class="kpi-card" style="{kpi_style_base}">
+        <div style="position:absolute;right:14px;top:12px;font-size:26px;opacity:0.15;">📈</div>
         <div class="kpi-label">Rata-rata {satuan} / Hari</div>
         <div class="kpi-value">{fmt_id(avg_utama)}</div>
         <span class="kpi-badge-neutral">Selama periode {p_utama}</span>
@@ -523,10 +528,11 @@ with c2:
 
 with c3:
     st.markdown(f"""
-    <div class="kpi-card" style="border-top-color:#f59e0b;">
+    <div class="kpi-card" style="{kpi_style_gold}">
+        <div style="position:absolute;right:14px;top:12px;font-size:26px;opacity:0.18;">🔥</div>
         <div class="kpi-label">Puncak Arus {satuan} ({p_utama})</div>
-        <div class="kpi-value">{puncak_h}</div>
-        <span class="kpi-badge-neutral">{fmt_id(puncak_val)} {satuan}</span>
+        <div class="kpi-value" style="color:#041c54;">{puncak_h}</div>
+        <span style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;">{fmt_id(puncak_val)} {satuan}</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -535,7 +541,8 @@ with c4:
     top_loc_val = df_loc.iloc[-1]["Total"] if not df_loc.empty else 0
     label_titik = "Terminal Terpadat" if "Moda Darat" in moda else ("Kapal Terpadat" if "Moda Laut" in moda else "Gerbang Tol Terpadat")
     st.markdown(f"""
-    <div class="kpi-card" style="border-top-color:#6366f1;">
+    <div class="kpi-card" style="{kpi_style_base}">
+        <div style="position:absolute;right:14px;top:12px;font-size:26px;opacity:0.15;">📍</div>
         <div class="kpi-label">{label_titik}</div>
         <div class="kpi-value" style="font-size:17px; margin:10px 0 8px 0;">{top_loc_name}</div>
         <span class="kpi-badge-neutral">{fmt_id(top_loc_val)} {satuan}</span>
