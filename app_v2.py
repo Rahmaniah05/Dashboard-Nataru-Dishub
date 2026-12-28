@@ -804,7 +804,7 @@ with col_r:
         st.caption(f"💡 **Tips:** Ketuk **Berangkat** atau **Datang** di atas grafik untuk fokus pada salah satu arus {label_var.lower()}.")
 
     else:
-        st.markdown(f'<div class="chart-box"><div class="chart-title">🛣️ Volume Kendaraan per Gerbang Tol ({p_utama})</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="chart-box"><div class="chart-title"> Volume Kendaraan per Gerbang Tol ({p_utama})</div></div>', unsafe_allow_html=True)
         df_gerbang_p = tol_loc[tol_loc["Periode"] == p_utama].sort_values("Total", ascending=False).copy() if p_utama else pd.DataFrame()
         if not df_gerbang_p.empty:
             total_semua_gerbang = df_gerbang_p["Total"].sum()
