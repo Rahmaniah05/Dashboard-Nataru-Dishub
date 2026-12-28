@@ -648,7 +648,7 @@ for i, p in enumerate(sorted(df_plot["Periode"].unique(), reverse=True)):
         x=[format_h(h) for h in sub["H"]],
         y=sub["Total"],
         mode="lines+markers",
-        name=f"Nataru {p}",
+        name=f"{p}",  # <-- lebih pendek, tanpa kata "Nataru"
         line=dict(color=colors[i % len(colors)], width=3.5 if i == 0 else 2.5, dash="solid" if i == 0 else "dash", shape="spline"),
         marker=dict(size=8 if i == 0 else 6),
         hovertemplate=f"<b>%{{x}}</b><br>{p}: %{{y:,.0f}} {satuan}<extra></extra>"
@@ -663,10 +663,19 @@ fig.update_layout(
     paper_bgcolor="white",
     margin=dict(l=10, r=10, t=30, b=10),
     height=350,
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+    legend=dict(
+        orientation="h",
+        yanchor="bottom",
+        y=1.02,
+        xanchor="center",
+        x=0.5,
+        title="",
+        itemwidth=30,
+        font=dict(size=11)
+    ),
     yaxis=dict(title=f"Jumlah {satuan}", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
     xaxis=dict(title="", showgrid=False, fixedrange=True),
-    hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
+    hoverlabel=dict(bgcolor="#041c54", font_size=12.5, font_color="white")
 )
 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 st.caption("💡 **Tips:** Ketuk nama tahun di bagian atas grafik (misal: *Nataru 2024/2025*) untuk menyembunyikan atau memunculkan garis perbandingan.")
@@ -699,7 +708,16 @@ with col_l:
             paper_bgcolor="white",
             margin=dict(l=10, r=10, t=30, b=10),
             height=350,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title=""),
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=1.02,
+                xanchor="center",
+                x=0.5,
+                title="",
+                itemwidth=30,
+                font=dict(size=11)
+            ),
             xaxis=dict(title=f"Jumlah {satuan}", fixedrange=True, gridcolor="#f1f5f9"),
             yaxis=dict(title="", fixedrange=True),
             hoverlabel=dict(bgcolor="#041c54", font_size=12.5, font_color="white")
