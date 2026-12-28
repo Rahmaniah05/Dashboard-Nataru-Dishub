@@ -804,12 +804,39 @@ with col_r:
         st.caption(f"💡 **Tips:** Ketuk **Berangkat** atau **Datang** di atas grafik untuk fokus pada salah satu arus {label_var.lower()}.")
 
     else:
-        st.markdown(f'<div class="chart-box"><div class="chart-title">📋 Ringkasan Volume Harian ({p_utama})</div></div>', unsafe_allow_html=True)
-        if not df_utama.empty:
-            t_show = df_utama[["H", "Total"]].copy()
-            t_show["Hari"] = t_show["H"].apply(format_h)
-            t_show["Jumlah Kendaraan"] = t_show["Total"].apply(fmt_id)
-            st.dataframe(t_show[["Hari", "Jumlah Kendaraan"]], use_container_width=True, height=330, hide_index=True)
+        st.markdown(f'<div class="chart-box"><div class="chart-title">🛣️ Volume Kendaraan per Gerbang Tol ({p_utama})</div></div>', unsafe_allow_html=True)
+        df_gerbang_p = tol_loc[tol_loc["Periode"] == p_utama].sort_values("Total", ascending=False).copy() if p_utama else pd.DataFrame()
+        if not df_gerbang_p.empty:
+            total_semua_gerbang = df_gerbang_p["Total"].sum()
+            rows_html = ""
+            for i, (_, r) in enumerate(df_gerbang_p.iterrows(), start=1):
+                pct = (r["Total"] / total_semua_gerbang * 100) if total_semua_gerbang > 0 else 0
+                badge_bg = "#fef3c7" if i <= 2 else "#f1f5f9"
+                badge_col = "#92400e" if i <= 2 else "#475569"
+                rows_html += (
+                    f'<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #f1f5f9;gap:10px;">'
+                    f'<div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">'
+                    f'<span style="background:{badge_bg};color:{badge_col};font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;flex-shrink:0;">#{i}</span>'
+                    f'<span style="font-size:12.5px;font-weight:700;color:#041c54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{r["Gerbang"]}</span>'
+                    f'</div>'
+                    f'<div style="text-align:right;flex-shrink:0;">'
+                    f'<span style="font-size:13px;font-weight:800;color:#041c54;">{fmt_id(r["Total"])}</span>'
+                    f'<span style="font-size:11px;color:#64748b;margin-left:4px;">({pct:.1f}%)</span>'
+                    f'</div></div>'
+                )
+
+            tabel_html = (
+                '<div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;max-height:350px;overflow-y:auto;box-shadow:0 2px 8px rgba(4,28,84,0.04);">'
+                '<div style="display:flex;justify-content:space-between;padding:8px 12px;background:#f8fafc;border-bottom:1.5px solid #e2e8f0;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">'
+                '<span>Nama Gerbang Tol</span><span>Kendaraan (%)</span>'
+                '</div>'
+                f'{rows_html}'
+                '</div>'
+            )
+            st.markdown(tabel_html, unsafe_allow_html=True)
+            st.caption("💡 **Info:** Menampilkan peringkat total **Kendaraan** dan persentase porsi di tiap **Gerbang Tol**.")
+        else:
+            st.info("Belum ada data gerbang tol untuk periode ini.")
 
 # ==========================================
 # 10. KONTAK DARURAT
