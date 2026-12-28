@@ -648,7 +648,7 @@ st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
 
 label_judul_tren = "KENDARAAN" if "Tol" in moda else "PENUMPANG"
 st.markdown(
-    f'<div class="chart-box" style="margin-top:14px;"><div class="chart-title"> PERBANDINGAN {label_judul_tren} HARIAN: 2026/2027 VS TAHUN LALU</div></div>',
+    f'<div class="chart-box" style="margin-top:14px;"><div class="chart-title"> PERBANDINGAN {label_judul_tren} HARIAN</div></div>',
     unsafe_allow_html=True
 )
 
