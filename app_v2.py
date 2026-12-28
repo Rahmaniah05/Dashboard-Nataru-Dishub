@@ -198,12 +198,23 @@ st.markdown("""
         box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
     }
 
+    /* PAKSA 5 KOLOM SEJAJAR DI HP UNTUK KALENDER */
     @media (max-width: 640px) {
-        .header-banner { padding: 16px 14px; gap: 10px; }
-        .header-title { font-size: 20px; }
-        .header-sub { font-size: 12px; }
-        .header-logo-dishub { height: 52px; }
-        .header-logo-aceh { height: 50px; width: 50px; }
+        div[data-testid="stHorizontalBlock"]:has(div[data-testid="column"]:nth-child(5)) {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 4px !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(div[data-testid="column"]:nth-child(5)) > div[data-testid="column"] {
+            flex: 1 1 20% !important;
+            width: 20% !important;
+            min-width: 0 !important;
+        }
+        div.stButton > button {
+            padding: 5px 1px !important;
+            font-size: 10px !important;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
