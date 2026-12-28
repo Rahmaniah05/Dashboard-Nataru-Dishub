@@ -584,7 +584,7 @@ else:
 
 st.markdown(f"""
 <div class="chart-box">
-    <div class="chart-title">📅 Kalender Kepadatan (Klik Tanggal untuk Sorot)</div>
+    <div class="chart-title"> Kalender Kepadatan (Klik Tanggal untuk Sorot)</div>
 </div>
 <div class="legend-kal">{legend_text}</div>
 """, unsafe_allow_html=True)
@@ -638,7 +638,7 @@ for h in range(-7, 13):
         f'</a>'
     )
 st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
-st.markdown('<div class="chart-box" style="margin-top:14px;"><div class="chart-title">📈 Grafik Tren Harian (Perbandingan Tahun)</div></div>', unsafe_allow_html=True)
+st.markdown('<div class="chart-box" style="margin-top:14px;"><div class="chart-title"> Grafik Tren Harian (Perbandingan Tahun)</div></div>', unsafe_allow_html=True)
 
 fig = go.Figure()
 colors = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
@@ -686,7 +686,7 @@ st.markdown("</div>", unsafe_allow_html=True)
 # ==========================================
 col_l, col_r = st.columns(2)
 with col_l:
-    st.markdown(f'<div class="chart-box"><div class="chart-title">📍 {loc_title} (Perbandingan Tahun)</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="chart-box"><div class="chart-title"> {loc_title} (Perbandingan Tahun)</div>', unsafe_allow_html=True)
     if not df_loc_all.empty and loc_col in df_loc_all.columns:
         urutan_loc = df_loc_all.groupby(loc_col)["Total"].sum().sort_values(ascending=True).tail(10).index.tolist()
         df_loc_top = df_loc_all[df_loc_all[loc_col].isin(urutan_loc)].copy()
@@ -728,7 +728,7 @@ with col_l:
 
 with col_r:
     if "Moda Laut" in moda:
-        st.markdown(f'<div class="chart-box"><div class="chart-title">🚢 Penumpang per Pelabuhan Asal → Tujuan ({p_utama})</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="chart-box"><div class="chart-title"> Penumpang per Pelabuhan Asal → Tujuan ({p_utama})</div></div>', unsafe_allow_html=True)
         df_rute_p = laut_rute[laut_rute["Periode"] == p_utama].sort_values("Total", ascending=False).copy() if p_utama else pd.DataFrame()
         if not df_rute_p.empty:
             total_semua_rute = df_rute_p["Total"].sum()
@@ -764,7 +764,7 @@ with col_r:
 
     elif has_flow and not df_loc.empty and "Berangkat" in df_loc.columns and "Datang" in df_loc.columns:
         label_var = "Penumpang" if "Penumpang" in satuan else "Angkutan"
-        st.markdown(f'<div class="chart-box"><div class="chart-title">🔁 Berangkat vs Datang per Terminal — {label_var} ({p_utama})</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="chart-box"><div class="chart-title"> Berangkat vs Datang per Terminal — {label_var} ({p_utama})</div></div>', unsafe_allow_html=True)
         df_flow_loc = df_loc.sort_values("Total", ascending=True).copy()
         df_flow_melt = df_flow_loc.melt(
             id_vars=loc_col,
