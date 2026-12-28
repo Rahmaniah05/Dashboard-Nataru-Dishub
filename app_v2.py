@@ -304,9 +304,16 @@ def process_laut():
     df["Total"] = clean_num(df["JUMLAH PENUMPANG"])
     df["Datang"] = clean_num(df["KEDATANGAN BALOHAN"]) if "KEDATANGAN BALOHAN" in df.columns else 0
     df["Berangkat"] = clean_num(df["KEBERANGKATAN BALOHAN"]) if "KEBERANGKATAN BALOHAN" in df.columns else 0
+
+    # Buat kolom Rute dari PELABUHAN ASAL dan TUJUAN
+    asal = df["PELABUHAN ASAL"].astype(str).str.strip() if "PELABUHAN ASAL" in df.columns else "-"
+    tujuan = df["TUJUAN"].astype(str).str.strip() if "TUJUAN" in df.columns else "-"
+    df["Rute"] = asal + " → " + tujuan
+
     daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
-    loc = df.groupby(["Periode", "NAMA KAPAL"], as_index=False)["Total"].sum()
-    return daily, loc, last_dt
+    loc = df.groupby(["Periode", "NAMA KAPAL"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
+    rute = df.groupby(["Periode", "Rute"], as_index=False)["Total"].sum()
+    return daily, loc, rute, last_dt
 
 def process_tol():
     df = read_gsheet(SHEET_TOL_ID, ["Form_Responses1", "Form Responses 1"])
@@ -338,7 +345,7 @@ with st.sidebar:
         st.rerun()
 
 darat_daily, darat_loc, darat_last = process_darat()
-laut_daily, laut_loc, laut_last = process_laut()
+laut_daily, laut_loc, laut_rute, laut_last = process_laut()
 tol_daily, tol_loc, tol_last = process_tol()
 
 # ==========================================
@@ -656,12 +663,40 @@ with col_l:
     st.markdown("</div>", unsafe_allow_html=True)
 
 with col_r:
-    if has_flow and not df_loc.empty and "Berangkat" in df_loc.columns and "Datang" in df_loc.columns:
-        judul_lokasi = "Terminal" if "Moda Darat" in moda else "Kapal"
+    if "Moda Laut" in moda:
+        st.markdown(f'<div class="chart-box"><div class="chart-title">🚢 Penumpang per Pelabuhan Asal → Tujuan ({p_utama})</div></div>', unsafe_allow_html=True)
+        df_rute_p = laut_rute[laut_rute["Periode"] == p_utama].sort_values("Total", ascending=True) if p_utama else pd.DataFrame()
+        if not df_rute_p.empty:
+            fig_rute = px.bar(
+                df_rute_p,
+                x="Total",
+                y="Rute",
+                orientation="h",
+                color_discrete_sequence=["#0d6efd"],
+                text=df_rute_p["Total"].apply(fmt_id),
+                labels={"Total": "Jumlah Penumpang", "Rute": "Rute (Asal → Tujuan)"}
+            )
+            fig_rute.update_traces(
+                textposition="outside",
+                hovertemplate="<b>%{y}</b><br>Jumlah Penumpang: %{x:,.0f} Penumpang<extra></extra>"
+            )
+            fig_rute.update_layout(
+                plot_bgcolor="white",
+                paper_bgcolor="white",
+                margin=dict(l=10, r=40, t=20, b=10),
+                height=350,
+                xaxis=dict(title="Jumlah Penumpang", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
+                yaxis=dict(title="", fixedrange=True),
+                hoverlabel=dict(bgcolor="#041c54", font_size=13, font_color="white")
+            )
+            st.plotly_chart(fig_rute, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+            st.caption("💡 **Info:** Menampilkan total **Penumpang** berdasarkan **Pelabuhan Asal → Tujuan** pada periode yang dipilih.")
+        else:
+            st.info("Belum ada data rute pelabuhan untuk periode ini.")
+
+    elif has_flow and not df_loc.empty and "Berangkat" in df_loc.columns and "Datang" in df_loc.columns:
         label_var = "Penumpang" if "Penumpang" in satuan else "Angkutan"
-
-        st.markdown(f'<div class="chart-box"><div class="chart-title">🔁 Berangkat vs Datang per {judul_lokasi} — {label_var} ({p_utama})</div></div>', unsafe_allow_html=True)
-
+        st.markdown(f'<div class="chart-box"><div class="chart-title">🔁 Berangkat vs Datang per Terminal — {label_var} ({p_utama})</div></div>', unsafe_allow_html=True)
         df_flow_loc = df_loc.sort_values("Total", ascending=True).copy()
         df_flow_melt = df_flow_loc.melt(
             id_vars=loc_col,
@@ -677,15 +712,8 @@ with col_r:
             barmode="group",
             orientation="h",
             category_orders={loc_col: df_flow_loc[loc_col].tolist()},
-            color_discrete_map={
-                "Berangkat": "#0d6efd",
-                "Datang": "#10b981"
-            },
-            labels={
-                "Jumlah": f"Jumlah {label_var} ({satuan})",
-                loc_col: judul_lokasi,
-                "Arah": f"Arus {label_var}"
-            }
+            color_discrete_map={"Berangkat": "#0d6efd", "Datang": "#10b981"},
+            labels={"Jumlah": f"Jumlah {label_var} ({satuan})", loc_col: "Terminal", "Arah": f"Arus {label_var}"}
         )
         fig_flow.update_traces(
             hovertemplate=f"<b>%{{y}}</b><br>%{{fullData.name}} ({label_var}): %{{x:,.0f}} {satuan}<extra></extra>"
@@ -702,6 +730,7 @@ with col_r:
         )
         st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
         st.caption(f"💡 **Tips:** Ketuk **Berangkat** atau **Datang** di atas grafik untuk fokus pada salah satu arus {label_var.lower()}.")
+
     else:
         st.markdown(f'<div class="chart-box"><div class="chart-title">📋 Ringkasan Volume Harian ({p_utama})</div></div>', unsafe_allow_html=True)
         if not df_utama.empty:
