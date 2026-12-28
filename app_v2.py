@@ -222,6 +222,11 @@ st.markdown("""
         .header-logo-dishub { height: 52px; }
         .header-logo-aceh { height: 50px; width: 50px; }
     }
+    /* Ratakan kiri label sumbu Y pada grafik batang Plotly */
+    .js-plotly-plot .yaxislayer-above .ytick text {
+        text-anchor: start !important;
+        transform: translateX(-115px);
+    }
 </style>
 """, unsafe_allow_html=True)
 def img_to_base64(path):
