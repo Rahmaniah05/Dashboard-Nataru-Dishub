@@ -290,7 +290,7 @@ def process_darat():
     df["Datang"] = clean_num(df["Jumlah Penumpang Datang"])
     df["Total"] = df["Berangkat"] + df["Datang"]
     daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
-    loc = df.groupby(["Periode", "Lokasi Terminal"], as_index=False)["Total"].sum()
+    loc = df.groupby(["Periode", "Lokasi Terminal"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
     return daily, loc, last_dt
 
 def process_laut():
@@ -656,22 +656,39 @@ with col_l:
     st.markdown("</div>", unsafe_allow_html=True)
 
 with col_r:
-    if has_flow and not df_plot.empty:
-        st.markdown('<div class="chart-box"><div class="chart-title">🔁 Perbandingan Berangkat vs Datang (Antar Tahun)</div>', unsafe_allow_html=True)
-        df_flow_all = df_plot.groupby("Periode")[["Berangkat", "Datang"]].sum().reset_index().sort_values("Periode", ascending=False)
-        df_flow_melt = df_flow_all.melt(
-            id_vars="Periode",
+    if has_flow and not df_loc.empty and "Berangkat" in df_loc.columns and "Datang" in df_loc.columns:
+        judul_lokasi = "Terminal" if "Moda Darat" in moda else "Kapal"
+        label_var = "Penumpang" if "Penumpang" in satuan else "Angkutan"
+
+        st.markdown(f'<div class="chart-box"><div class="chart-title">🔁 Berangkat vs Datang per {judul_lokasi} — {label_var} ({p_utama})</div></div>', unsafe_allow_html=True)
+
+        df_flow_loc = df_loc.sort_values("Total", ascending=True).copy()
+        df_flow_melt = df_flow_loc.melt(
+            id_vars=loc_col,
             value_vars=["Berangkat", "Datang"],
             var_name="Arah",
             value_name="Jumlah"
         )
         fig_flow = px.bar(
             df_flow_melt,
-            x="Periode",
-            y="Jumlah",
+            x="Jumlah",
+            y=loc_col,
             color="Arah",
             barmode="group",
-            color_discrete_map={"Berangkat": "#0d6efd", "Datang": "#10b981"},
+            orientation="h",
+            category_orders={loc_col: df_flow_loc[loc_col].tolist()},
+            color_discrete_map={
+                "Berangkat": "#0d6efd",
+                "Datang": "#10b981"
+            },
+            labels={
+                "Jumlah": f"Jumlah {label_var} ({satuan})",
+                loc_col: judul_lokasi,
+                "Arah": f"Arus {label_var}"
+            }
+        )
+        fig_flow.update_traces(
+            hovertemplate=f"<b>%{{y}}</b><br>%{{fullData.name}} ({label_var}): %{{x:,.0f}} {satuan}<extra></extra>"
         )
         fig_flow.update_layout(
             plot_bgcolor="white",
@@ -679,21 +696,19 @@ with col_r:
             margin=dict(l=10, r=10, t=30, b=10),
             height=350,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title=""),
-            xaxis=dict(title="", fixedrange=True),
-            yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
-            hoverlabel=dict(bgcolor="#0b2e59", font_size=13, font_color="white")
+            xaxis=dict(title=f"Jumlah {label_var} ({satuan})", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
+            yaxis=dict(title="", fixedrange=True),
+            hoverlabel=dict(bgcolor="#041c54", font_size=13, font_color="white")
         )
         st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
-        st.caption("💡 **Tips:** Ketuk **Berangkat** atau **Datang** di atas grafik untuk fokus pada salah satu arus.")
-        st.markdown("</div>", unsafe_allow_html=True)
+        st.caption(f"💡 **Tips:** Ketuk **Berangkat** atau **Datang** di atas grafik untuk fokus pada salah satu arus {label_var.lower()}.")
     else:
-        st.markdown(f'<div class="chart-box"><div class="chart-title">📋 Ringkasan Volume Harian ({p_utama})</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="chart-box"><div class="chart-title">📋 Ringkasan Volume Harian ({p_utama})</div></div>', unsafe_allow_html=True)
         if not df_utama.empty:
             t_show = df_utama[["H", "Total"]].copy()
             t_show["Hari"] = t_show["H"].apply(format_h)
             t_show["Jumlah Kendaraan"] = t_show["Total"].apply(fmt_id)
             st.dataframe(t_show[["Hari", "Jumlah Kendaraan"]], use_container_width=True, height=330, hide_index=True)
-        st.markdown("</div>", unsafe_allow_html=True)
 
 # ==========================================
 # 10. KONTAK DARURAT
