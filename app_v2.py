@@ -665,32 +665,36 @@ with col_l:
 with col_r:
     if "Moda Laut" in moda:
         st.markdown(f'<div class="chart-box"><div class="chart-title">🚢 Penumpang per Pelabuhan Asal → Tujuan ({p_utama})</div></div>', unsafe_allow_html=True)
-        df_rute_p = laut_rute[laut_rute["Periode"] == p_utama].sort_values("Total", ascending=True) if p_utama else pd.DataFrame()
+        df_rute_p = laut_rute[laut_rute["Periode"] == p_utama].sort_values("Total", ascending=False).copy() if p_utama else pd.DataFrame()
         if not df_rute_p.empty:
-            fig_rute = px.bar(
-                df_rute_p,
-                x="Total",
-                y="Rute",
-                orientation="h",
-                color_discrete_sequence=["#0d6efd"],
-                text=df_rute_p["Total"].apply(fmt_id),
-                labels={"Total": "Jumlah Penumpang", "Rute": "Rute (Asal → Tujuan)"}
-            )
-            fig_rute.update_traces(
-                textposition="outside",
-                hovertemplate="<b>%{y}</b><br>Jumlah Penumpang: %{x:,.0f} Penumpang<extra></extra>"
-            )
-            fig_rute.update_layout(
-                plot_bgcolor="white",
-                paper_bgcolor="white",
-                margin=dict(l=10, r=40, t=20, b=10),
-                height=350,
-                xaxis=dict(title="Jumlah Penumpang", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True),
-                yaxis=dict(title="", fixedrange=True),
-                hoverlabel=dict(bgcolor="#041c54", font_size=13, font_color="white")
-            )
-            st.plotly_chart(fig_rute, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
-            st.caption("💡 **Info:** Menampilkan total **Penumpang** berdasarkan **Pelabuhan Asal → Tujuan** pada periode yang dipilih.")
+            total_semua_rute = df_rute_p["Total"].sum()
+            rows_html = ""
+            for i, (_, r) in enumerate(df_rute_p.iterrows(), start=1):
+                pct = (r["Total"] / total_semua_rute * 100) if total_semua_rute > 0 else 0
+                badge_bg = "#fef3c7" if i <= 2 else "#f1f5f9"
+                badge_col = "#92400e" if i <= 2 else "#475569"
+                rows_html += f"""
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-bottom:1px solid #f1f5f9; gap:10px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
+                        <span style="background:{badge_bg}; color:{badge_col}; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; flex-shrink:0;">#{i}</span>
+                        <span style="font-size:12.5px; font-weight:700; color:#041c54; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{r['Rute']}</span>
+                    </div>
+                    <div style="text-align:right; flex-shrink:0;">
+                        <span style="font-size:13px; font-weight:800; color:#041c54;">{fmt_id(r['Total'])}</span>
+                        <span style="font-size:11px; color:#64748b; margin-left:4px;">({pct:.1f}%)</span>
+                    </div>
+                </div>
+                """
+            st.markdown(f"""
+            <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; max-height:350px; overflow-y:auto; box-shadow:0 2px 8px rgba(4,28,84,0.04);">
+                <div style="display:flex; justify-content:space-between; padding:8px 12px; background:#f8fafc; border-bottom:1.5px solid #e2e8f0; font-size:11px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.5px;">
+                    <span>Rute (Asal → Tujuan)</span>
+                    <span>Penumpang (%)</span>
+                </div>
+                {rows_html}
+            </div>
+            """, unsafe_allow_html=True)
+            st.caption("💡 **Info:** Menampilkan peringkat total **Penumpang** dan persentase porsi per rute **Pelabuhan Asal → Tujuan**.")
         else:
             st.info("Belum ada data rute pelabuhan untuk periode ini.")
 
