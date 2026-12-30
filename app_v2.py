@@ -32,26 +32,20 @@ st.markdown("""
     /* COMPACT LANDSCAPE MODE — ZERO SCROLL (1 LAYAR PENUH) */
     header[data-testid="stHeader"] { display: none; }
     .block-container {
-        padding-top: 0.4rem !important;
-        padding-bottom: 0.2rem !important;
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
+        padding: 0.45rem 0.9rem 0.3rem 0.9rem !important;
         max-width: 100% !important;
     }
     div[data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
-    div[data-testid="stHorizontalBlock"] { gap: 0.6rem !important; }
-    .header-banner { padding: 8px 20px !important; margin-bottom: 2px !important; }
-    .header-title { font-size: 20px !important; }
-    .header-sub { font-size: 11px !important; margin-top: 2px !important; }
-    .update-pill { padding: 2px 12px !important; font-size: 10.5px !important; margin-bottom: 2px !important; }
-    .kpi-card { padding: 6px 10px !important; margin-bottom: 2px !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 0.55rem !important; }
+    .kpi-card { padding: 6px 10px !important; margin-bottom: 0 !important; }
     .kpi-value { font-size: 18px !important; margin: 1px 0 2px 0 !important; }
-    .chart-box { padding: 5px 12px !important; margin-bottom: 2px !important; }
-    .chart-title { font-size: 12px !important; }
-    .kal-grid { padding: 3px !important; gap: 3px !important; margin-bottom: 4px !important; }
-    .contact-card { padding: 6px !important; }
-    .contact-num { font-size: 18px !important; }
-    .insight-box { padding: 6px 12px !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+    .chart-box { padding: 4px 10px !important; margin-bottom: 2px !important; }
+    .chart-title { font-size: 11.5px !important; }
+    .kal-grid { padding: 3px !important; gap: 3px !important; margin-bottom: 2px !important; }
+    .legend-kal { padding: 3px 8px !important; font-size: 10.5px !important; margin-bottom: 3px !important; }
+    .contact-card { padding: 5px !important; }
+    .contact-num { font-size: 16px !important; }
+    .insight-box { padding: 6px 10px !important; margin: 0 !important; }
 
     /* HEADER UTAMA */
     .header-banner {
@@ -356,7 +350,20 @@ else:
     has_flow = False
 
 last_str = last_dt.strftime("%d %b %Y, %H:%M WIB") if pd.notna(last_dt) else "Belum tersedia"
-st.markdown(f'<div style="text-align:center;"><div class="update-pill">Data terakhir masuk: {last_str}</div></div>', unsafe_allow_html=True)
+
+st.markdown(f"""
+<div class="header-banner" style="padding:8px 18px; margin-bottom:4px;">
+    <div style="flex:0 0 auto;">{img_kiri}</div>
+    <div class="header-center">
+        <div class="header-title" style="font-size:19px;">Informasi Arus Libur Tahun Baru 2026</div>
+        <div class="header-sub" style="font-size:11px; margin-top:2px;">
+            Pantauan langsung periode H-7 (18 Des) s.d. H+12 (6 Jan) &nbsp;•&nbsp;
+            <span style="color:#f3d57a; font-weight:700;">Update: {last_str}</span>
+        </div>
+    </div>
+    <div style="flex:0 0 auto;">{img_kanan}</div>
+</div>
+""", unsafe_allow_html=True)
 
 # Langsung tampilkan semua periode (perbandingan)
 daftar_periode = sorted(df_all["Periode"].unique().tolist(), reverse=True)
