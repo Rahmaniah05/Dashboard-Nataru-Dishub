@@ -221,6 +221,14 @@ st.markdown("""
     .tips-box ul { margin: 4px 0 0 0; padding-left: 16px; }
     .tips-box li { margin-bottom: 3px; }
     .tips-box li:last-child { margin-bottom: 0; }
+    
+    /* SEMBUNYIKAN TOMBOL "MANAGE APP" BAWAAN STREAMLIT CLOUD */
+    [data-testid="manage-app-button"],
+    .stDeployButton,
+    footer {
+        display: none !important;
+        visibility: hidden !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -863,7 +871,7 @@ with b3:
             plot_bgcolor="white",
             paper_bgcolor="white",
             margin=dict(l=8, r=10, t=26, b=22),
-            height=195,
+            height=290,   # <--- UBAH INI dari height=195 menjadi height=290
             legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
             xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9.5, color="#041c54")),
             yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=9, color="#041c54")),
