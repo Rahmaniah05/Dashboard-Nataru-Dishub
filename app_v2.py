@@ -871,7 +871,7 @@ with b3:
             plot_bgcolor="white",
             paper_bgcolor="white",
             margin=dict(l=8, r=10, t=26, b=22),
-            height=290,   # <--- UBAH INI dari height=195 menjadi height=290
+            height=262,   # <--- UBAH INI dari height=195 menjadi height=290
             legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
             xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9.5, color="#041c54")),
             yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=9, color="#041c54")),
