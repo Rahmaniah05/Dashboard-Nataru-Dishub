@@ -23,7 +23,7 @@ SHEET_LAUT_ID = "1lkMLuR2-dJvlwFbPm9CDBWD3qYsQ252YS-tlAaXe13g"
 SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 
 # ==========================================
-# 2. CUSTOM CSS (3-BLOK LANDSCAPE — ZERO SCROLL)
+# 2. CUSTOM CSS (3-BLOK LANDSCAPE — RAPI & ZERO OVERLAP)
 # ==========================================
 st.markdown("""
 <style>
@@ -34,8 +34,9 @@ st.markdown("""
         padding: 0.45rem 0.9rem 0.35rem 0.9rem !important;
         max-width: 100% !important;
     }
-    div[data-testid="stVerticalBlock"] { gap: 0.4rem !important; }
-    div[data-testid="stHorizontalBlock"] { gap: 0.55rem !important; }
+    /* Jarak vertikal & horizontal yang aman agar tidak ada teks/box nabrak */
+    div[data-testid="stVerticalBlock"] { gap: 0.45rem !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 0.6rem !important; }
 
     /* HEADER UTAMA */
     .header-banner {
@@ -59,16 +60,16 @@ st.markdown("""
 
     /* KARTU KPI */
     .kpi-card {
-        background: #ffffff; padding: 7px 10px; border-radius: 10px;
-        box-shadow: 0 2px 8px rgba(4, 28, 84, 0.05);
+        background: #ffffff; padding: 8px 12px; border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(4, 28, 84, 0.05);
         border: 1px solid #e2e8f0;
         border-top: 3px solid #041c54;
     }
     .kpi-label { font-size: 9.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-value { font-size: 19px; font-weight: 800; color: #041c54; margin: 1px 0 2px 0; }
-    .kpi-badge-up { display: inline-block; background: #dcfce7; color: #166534; padding: 1px 7px; border-radius: 20px; font-size: 10px; font-weight: 700; }
-    .kpi-badge-down { display: inline-block; background: #fee2e2; color: #991b1b; padding: 1px 7px; border-radius: 20px; font-size: 10px; font-weight: 700; }
-    .kpi-badge-neutral { display: inline-block; background: #f1f5f9; color: #041c54; border: 1px solid #e2e8f0; padding: 1px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: #041c54; margin: 2px 0 3px 0; }
+    .kpi-badge-up { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+    .kpi-badge-down { display: inline-block; background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+    .kpi-badge-neutral { display: inline-block; background: #f1f5f9; color: #041c54; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; }
 
     /* TABEL RINGKAS TOTAL TAHUNAN */
     .tbl-tahun {
@@ -77,7 +78,7 @@ st.markdown("""
         font-size: 11.5px;
     }
     .tbl-tahun td {
-        padding: 5px 10px; border-bottom: 1px solid #f1f5f9; color: #041c54;
+        padding: 6px 10px; border-bottom: 1px solid #f1f5f9; color: #041c54;
     }
     .tbl-tahun tr:last-child td { border-bottom: none; }
     .tbl-tahun .aktif-row { background: #fffbeb; font-weight: 800; }
@@ -94,40 +95,46 @@ st.markdown("""
         margin: 0; letter-spacing: 0.3px; text-transform: uppercase;
     }
 
-    /* LEGEND KALENDER */
-    .legend-kal {
-        background: #ffffff; border: 1px solid #cbd5e1;
-        border-left: 3.5px solid #d4af37; border-radius: 6px;
-        padding: 4px 8px; font-size: 10px; color: #334155;
-        line-height: 1.35;
+    /* LEGEND + KALENDER (DISATUKAN DALAM 1 KOTAK AGAR TIDAK PERNAH NABRAK) */
+    .kal-wrapper {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 0 0 8px 8px;
+        padding: 6px 8px 8px 8px;
     }
-
-    /* GRID KALENDER: 10 KOLOM x 2 BARIS */
+    .legend-kal-inline {
+        font-size: 10.5px;
+        color: #334155;
+        line-height: 1.5;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
     .kal-grid {
         display: grid;
         grid-template-columns: repeat(10, minmax(0, 1fr));
-        gap: 3px;
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        padding: 5px 3px;
+        gap: 4px;
     }
 
     /* KONTAK DARURAT 2x2 */
     .contact-card {
-        background: #ffffff; border-radius: 8px; padding: 6px 4px;
+        background: #ffffff; border-radius: 8px; padding: 7px 4px;
         border: 1px solid #e2e8f0; border-top: 3px solid #d4af37;
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
         text-align: center;
     }
     .contact-name { font-size: 9px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
-    .contact-num { font-size: 17px; font-weight: 800; color: #041c54; margin-top: 1px; }
+    .contact-num { font-size: 17px; font-weight: 800; color: #041c54; margin-top: 2px; }
 
     /* KOTAK TIPS */
     .insight-box {
         background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
         border: 1px solid #cbd5e1; border-left: 4px solid #d4af37;
-        border-radius: 8px; padding: 7px 10px; color: #041c54;
+        border-radius: 8px; padding: 8px 12px; color: #041c54;
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
     }
 
@@ -326,7 +333,6 @@ header_placeholder.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# Langsung tampilkan semua periode (perbandingan)
 daftar_periode = sorted(df_all["Periode"].unique().tolist(), reverse=True)
 df_plot = df_all.copy()
 p_utama = daftar_periode[0] if len(daftar_periode) > 0 else None
@@ -381,7 +387,6 @@ with b1:
     </div>
     """, unsafe_allow_html=True)
 
-    # Total Tahunan (tabel ringkas)
     st.markdown('<div class="chart-box"><div class="chart-title">TOTAL TAHUNAN</div></div>', unsafe_allow_html=True)
     tot_tahunan = df_all.groupby("Periode")["Total"].sum().sort_index(ascending=False)
     rows_th = ""
@@ -390,7 +395,6 @@ with b1:
         rows_th += f'<tr{cls_row}><td>{per}</td><td style="text-align:right;font-weight:800;">{fmt_id(val_th)}</td></tr>'
     st.markdown(f'<table class="tbl-tahun">{rows_th}</table>', unsafe_allow_html=True)
 
-    # Kontak Darurat (2x2)
     st.markdown('<div class="chart-box"><div class="chart-title">LAYANAN DARURAT</div></div>', unsafe_allow_html=True)
     c_r1a, c_r1b = st.columns(2)
     with c_r1a:
@@ -410,19 +414,14 @@ with b2:
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
-        legend_text = (
-            f'<span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span> &nbsp; '
-            f'<span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span> &nbsp; '
-            f'<span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span> &nbsp; '
-            f'<span style="display:inline-flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Kosong</span>'
+        legend_html = (
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Kosong</span>'
         )
     else:
-        legend_text = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Kosong"
-
-    st.markdown(f"""
-    <div class="chart-box"><div class="chart-title">KALENDER KEPADATAN</div></div>
-    <div class="legend-kal">{legend_text}</div>
-    """, unsafe_allow_html=True)
+        legend_html = "Hijau: Lancar &nbsp;|&nbsp; Kuning: Sedang &nbsp;|&nbsp; Merah: Padat &nbsp;|&nbsp; Abu: Kosong"
 
     hari_ini = pd.Timestamp.now().normalize()
     _, h_hari_ini = assign_nataru_label(hari_ini)
@@ -443,18 +442,26 @@ with b2:
         else:
             chip_bg, chip_col = "#dcfce7", "#166534"
 
-        box_style = "border:2px solid #041c54;background:#eff6ff;" if is_today else "border:1px solid transparent;background:#ffffff;"
+        box_style = "border:2px solid #041c54;background:#eff6ff;" if is_today else "border:1px solid #f1f5f9;background:#ffffff;"
         items_html += (
             f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;'
-            f'padding:2px 1px;border-radius:6px;{box_style}">'
-            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num:02d}</span>'
-            f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
-            f'padding:1px 4px;border-radius:999px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
+            f'padding:3px 1px;border-radius:6px;{box_style}">'
+            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.15;">{tgl_num:02d}</span>'
+            f'<span style="font-size:8.5px;font-weight:700;background:{chip_bg};color:{chip_col};'
+            f'padding:1px 5px;border-radius:999px;margin-top:2px;line-height:1.1;">{lbl_h}</span>'
             f'</div>'
         )
-    st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
 
-    # Grafik Perbandingan Harian (lega & tinggi)
+    # Disatukan jadi 1 blok HTML supaya legend dan grid kalender tidak pernah nabrak!
+    st.markdown(f"""
+    <div class="chart-box"><div class="chart-title">KALENDER KEPADATAN</div></div>
+    <div class="kal-wrapper">
+        <div class="legend-kal-inline">{legend_html}</div>
+        <div class="kal-grid">{items_html}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Grafik Perbandingan Harian
     label_judul_tren = "KENDARAAN" if "Tol" in moda else "PENUMPANG"
     st.markdown(f'<div class="chart-box"><div class="chart-title">PERBANDINGAN {label_judul_tren} HARIAN</div></div>', unsafe_allow_html=True)
 
@@ -484,11 +491,11 @@ with b2:
         hovermode="x unified",
         plot_bgcolor="white",
         paper_bgcolor="white",
-        margin=dict(l=8, r=8, t=22, b=24),
+        margin=dict(l=8, r=8, t=28, b=26),
         height=315,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickfont=dict(size=9.5)),
-        xaxis=dict(title="", showgrid=False, fixedrange=True, tickfont=dict(size=9)),
+        xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=0, tickfont=dict(size=8.5)),
         hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
     )
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
@@ -520,9 +527,9 @@ with b3:
             hovermode="y unified",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=8, r=8, t=20, b=16),
-            height=205,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9)),
+            margin=dict(l=8, r=8, t=26, b=18),
+            height=215,
+            legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9)),
             xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9)),
             yaxis=dict(title="", fixedrange=True, automargin=True, dtick=1, tickfont=dict(size=9.5, color="#041c54")),
             hoverlabel=dict(bgcolor="#041c54", font_size=11, font_color="white")
@@ -539,9 +546,9 @@ with b3:
             barmode="group",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=8, r=8, t=18, b=20),
-            height=155,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9)),
+            margin=dict(l=8, r=8, t=24, b=20),
+            height=165,
+            legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9)),
             xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9)),
             yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9)),
         )
