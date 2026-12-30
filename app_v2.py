@@ -654,7 +654,7 @@ with b2:
                 unsafe_allow_html=True,
             )
 
-    # KALENDER KEPADATAN (BISA DIKLIK)
+    # KALENDER KEPADATAN (DESAIN RAPI HTML/CSS + TOOLTIP HOVER)
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
@@ -667,14 +667,50 @@ with b2:
     else:
         legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
 
-    if "selected_h" not in st.session_state:
-        st.session_state["selected_h"] = None
+    hari_ini = pd.Timestamp.now().normalize()
+    _, h_hari_ini = assign_nataru_label(hari_ini)
+
+    items_html = ""
+    for h in range(-7, 13):
+        tgl_num = h_to_tgl(h, short=False)
+        tgl_full = h_to_tgl(h, short=True)
+        lbl_h = format_h(h)
+        val = h_val_map.get(h)
+        is_today = (h == h_hari_ini)
+
+        if val is None:
+            chip_bg, chip_col = "#f1f5f9", "#64748b"
+            tip = f"{tgl_full} ({lbl_h}): Belum ada data"
+        elif avg_utama > 0 and (val / avg_utama) >= 1.2:
+            chip_bg, chip_col = "#fee2e2", "#991b1b"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Padat"
+        elif avg_utama > 0 and (val / avg_utama) >= 0.85:
+            chip_bg, chip_col = "#fef3c7", "#92400e"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Sedang"
+        else:
+            chip_bg, chip_col = "#dcfce7", "#166534"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Lancar"
+
+        box_style = (
+            "border:2px solid #041c54;background:#eff6ff;"
+            if is_today
+            else "border:1px solid #f1f5f9;background:#fff;"
+        )
+        items_html += (
+            f'<div title="{tip}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
+            f'padding:3px 1px;border-radius:6px;{box_style}">'
+            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num}</span>'
+            f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
+            f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
+            f'</div>'
+        )
 
     st.markdown(f"""
     <div class="panel" style="margin-bottom:4px;">
-        <div class="panel-hdr">KALENDER KEPADATAN (KLIK TANGGAL UNTUK DETAIL)</div>
-        <div class="panel-body" style="padding:6px 10px 4px 10px;">
-            <div class="kal-legend" style="margin-bottom:2px;border-bottom:none;padding-bottom:2px;">{legend_html}</div>
+        <div class="panel-hdr">KALENDER KEPADATAN</div>
+        <div class="panel-body">
+            <div class="kal-legend">{legend_html}</div>
+            <div class="kal-grid">{items_html}</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
