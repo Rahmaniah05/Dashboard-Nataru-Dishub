@@ -186,11 +186,13 @@ st.markdown("""
         letter-spacing: 0.4px;
         text-transform: uppercase;
         padding: 7px 14px;
-        border-radius: 9px 9px 0 0;
         border-bottom: 2.5px solid #d4af37;
+        border-radius: 9px 9px 0 0;
         margin-top: 8px;
-        line-height: 1.5;
-        display: block;
+        margin-bottom: -1px;
+        position: relative;
+        z-index: 2;
+        box-sizing: border-box;
     }
 
     /* TIPS DI BAWAH LAYANAN DARURAT */
