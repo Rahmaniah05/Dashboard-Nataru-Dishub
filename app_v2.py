@@ -6,6 +6,7 @@ import gspread
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import requests
 import streamlit as st
 from google.oauth2.service_account import Credentials
 
@@ -86,7 +87,7 @@ st.markdown("""
         border-radius: 9px;
         overflow: hidden;
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.05);
-        margin-bottom: 10px;
+        margin-bottom: 9px;
     }
     .panel-hdr {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
@@ -95,10 +96,10 @@ st.markdown("""
         font-weight: 800;
         letter-spacing: 0.4px;
         text-transform: uppercase;
-        padding: 7px 14px;
+        padding: 6px 13px;
         border-bottom: 2.5px solid #d4af37;
     }
-    .panel-body { padding: 10px 12px; }
+    .panel-body { padding: 8px 11px; }
 
     /* KPI DALAM PANEL */
     .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -107,10 +108,10 @@ st.markdown("""
         border: 1px solid #e2e8f0;
         border-top: 3px solid #041c54;
         border-radius: 7px;
-        padding: 8px 10px;
+        padding: 7px 9px;
     }
     .kpi-lbl { font-size: 9px; font-weight: 700; color: #64748b; text-transform: uppercase; }
-    .kpi-val { font-size: 19px; font-weight: 800; color: #041c54; margin: 2px 0 3px 0; line-height: 1.1; }
+    .kpi-val { font-size: 18.5px; font-weight: 800; color: #041c54; margin: 2px 0 3px 0; line-height: 1.1; }
     .bdg-up { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 99px; font-size: 9.5px; font-weight: 700; }
     .bdg-dn { display: inline-block; background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 99px; font-size: 9.5px; font-weight: 700; }
     .bdg-nt { display: inline-block; background: #e2e8f0; color: #041c54; padding: 2px 7px; border-radius: 99px; font-size: 9.5px; font-weight: 700; }
@@ -122,7 +123,7 @@ st.markdown("""
         text-transform: uppercase; padding: 6px 10px;
         border-bottom: 1.5px solid #e2e8f0; text-align: left;
     }
-    .tbl-th td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
+    .tbl-th td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
     .tbl-th tr:last-child td { border-bottom: none; }
     .tbl-th .aktif { background: #fffbeb; font-weight: 800; }
 
@@ -133,11 +134,23 @@ st.markdown("""
         border: 1px solid #e2e8f0;
         border-top: 2.5px solid #d4af37;
         border-radius: 6px;
-        padding: 7px 2px;
+        padding: 6px 2px;
         text-align: center;
     }
     .ct-name { font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase; }
     .ct-num { font-size: 13.5px; font-weight: 800; color: #041c54; line-height: 1.2; margin-top: 2px; }
+
+    /* CUACA LAUT 3 KOLOM */
+    .wx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .wx-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        padding: 6px 4px;
+    }
+    .wx-day { font-size: 8.5px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+    .wx-cond { font-size: 10.5px; font-weight: 800; color: #041c54; margin: 2px 0; }
+    .wx-meta { font-size: 8.5px; color: #475569; line-height: 1.25; }
 
     /* KALENDER */
     .kal-legend {
@@ -158,31 +171,20 @@ st.markdown("""
         margin-top: 8px;
     }
 
-    /* TIPS DI BAWAH LAYANAN DARURAT (MENTOK BAWAH & LENGKAP) */
+    /* TIPS DI BAWAH LAYANAN DARURAT */
     .tips-box {
         background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
         border: 1px solid #cbd5e1;
         border-left: 4px solid #d4af37;
         border-radius: 9px;
-        padding: 12px 14px;
-        font-size: 11px;
+        padding: 10px 12px;
+        font-size: 10.5px;
         color: #1e293b;
-        line-height: 1.55;
-        min-height: 132px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+        line-height: 1.48;
     }
-    .tips-box ul {
-        margin: 6px 0 0 0;
-        padding-left: 16px;
-    }
-    .tips-box li {
-        margin-bottom: 4px;
-    }
-    .tips-box li:last-child {
-        margin-bottom: 0;
-    }
+    .tips-box ul { margin: 5px 0 0 0; padding-left: 16px; }
+    .tips-box li { margin-bottom: 3px; }
+    .tips-box li:last-child { margin-bottom: 0; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -197,6 +199,71 @@ def short_periode(p):
     if len(parts) == 2 and len(parts[0]) == 4 and len(parts[1]) == 4:
         return f"{parts[0][2:]}/{parts[1][2:]}"
     return str(p)
+
+# ==========================================
+# 2B. KONDISI CUACA LAUT (OPEN-METEO — GRATIS)
+# ==========================================
+def wmo_to_text(code):
+    if code == 0:
+        return "Cerah"
+    elif code in (1, 2):
+        return "Cerah Berawan"
+    elif code == 3:
+        return "Berawan"
+    elif code in (45, 48):
+        return "Berkabut"
+    elif code in (51, 53, 55, 56, 57):
+        return "Gerimis"
+    elif code in (61, 63, 65, 66, 67, 80, 81, 82):
+        return "Hujan"
+    elif code in (95, 96, 99):
+        return "Badai Petir"
+    return "Berawan"
+
+@st.cache_data(ttl=1800)
+def get_cuaca_laut(lat=5.593, lon=95.302):
+    """Ambil prakiraan cuaca & gelombang 3 hari di perairan Ulee Lheue – Sabang."""
+    labels = ["Hari Ini", "Besok", "Lusa"]
+    hasil = [{"hari": h, "kondisi": "-", "suhu": "-", "angin": "-", "gel": "-"} for h in labels]
+    try:
+        r_wx = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "daily": "weather_code,temperature_2m_max,wind_speed_10m_max",
+                "wind_speed_unit": "kn",
+                "timezone": "Asia/Jakarta",
+                "forecast_days": 3,
+            },
+            timeout=6,
+        )
+        wx = r_wx.json().get("daily", {})
+        for i in range(3):
+            hasil[i]["kondisi"] = wmo_to_text(wx["weather_code"][i])
+            hasil[i]["suhu"] = f"{round(wx['temperature_2m_max'][i])}°C"
+            hasil[i]["angin"] = f"{round(wx['wind_speed_10m_max'][i])} kt"
+    except Exception:
+        pass
+
+    try:
+        r_mr = requests.get(
+            "https://marine-api.open-meteo.com/v1/marine",
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "daily": "wave_height_max",
+                "timezone": "Asia/Jakarta",
+                "forecast_days": 3,
+            },
+            timeout=6,
+        )
+        mr = r_mr.json().get("daily", {})
+        for i in range(3):
+            hasil[i]["gel"] = f"±{mr['wave_height_max'][i]:.1f} m"
+    except Exception:
+        pass
+    return hasil
 
 # ==========================================
 # 3. KONEKSI GOOGLE SHEETS (AUTO-UPDATE 30 DETIK)
@@ -410,7 +477,7 @@ if p_banding:
 b1, b2, b3 = st.columns([0.92, 1.48, 1.25], gap="small")
 
 # ------------------------------------------
-# BLOK 1 (KIRI) — KPI + TAHUNAN (3 PERIODE) + DARURAT + TIPS
+# BLOK 1 (KIRI) — KPI + TAHUNAN + DARURAT + (CUACA LAUT) + TIPS
 # ------------------------------------------
 with b1:
     if p_banding:
@@ -427,6 +494,39 @@ with b1:
     for i, (per, val_th) in enumerate(tot_tahunan.items()):
         cls = ' class="aktif"' if i == 0 else ""
         rows_th += f'<tr{cls}><td>{per}</td><td style="text-align:right;font-weight:800;">{fmt_id(val_th)}</td></tr>'
+
+    # Khusus Moda Laut: sisipkan Kondisi Cuaca sebelum Tips & ringkas Tips jadi 2 poin inti
+    cuaca_html = ""
+    if mode_key == "laut":
+        data_wx = get_cuaca_laut()
+        wx_cards = ""
+        for w in data_wx:
+            wx_cards += (
+                f'<div class="wx-card">'
+                f'<div class="wx-day">{w["hari"]}</div>'
+                f'<div class="wx-cond">{w["kondisi"]}</div>'
+                f'<div class="wx-meta">Gel. {w["gel"]}<br>Angin {w["angin"]} • {w["suhu"]}</div>'
+                f'</div>'
+            )
+        cuaca_html = f"""
+        <div class="panel">
+            <div class="panel-hdr">KONDISI CUACA PERAIRAN</div>
+            <div class="panel-body" style="padding:7px 8px;">
+                <div class="wx-grid">{wx_cards}</div>
+            </div>
+        </div>
+        """
+        tips_items = f"""
+            <li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>
+            <li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>
+        """
+    else:
+        tips_items = f"""
+            <li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> dengan total <b>{fmt_id(top_loc_val)} {satuan.lower()}</b>.</li>
+            <li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>
+            <li>Disarankan berangkat lebih awal di luar jam/hari puncak serta pastikan kondisi kendaraan dan jadwal keberangkatan sebelum menuju lokasi.</li>
+            <li>Pantau informasi cuaca dan lalu lintas terbaru melalui kanal resmi Dishub Aceh atau hubungi layanan darurat jika diperlukan.</li>
+        """
 
     st.markdown(f"""
     <div class="panel">
@@ -454,7 +554,7 @@ with b1:
 
     <div class="panel">
         <div class="panel-hdr">LAYANAN DARURAT & INFO</div>
-        <div class="panel-body" style="padding:8px;">
+        <div class="panel-body" style="padding:7px 8px;">
             <div class="ct-grid-4">
                 <div class="ct-box"><div class="ct-name">Darurat</div><div class="ct-num">112</div></div>
                 <div class="ct-box"><div class="ct-name">Polisi</div><div class="ct-num">110</div></div>
@@ -464,14 +564,11 @@ with b1:
         </div>
     </div>
 
+    {cuaca_html}
+
     <div class="tips-box">
-        <b style="color:#041c54;text-transform:uppercase;font-size:10.5px;letter-spacing:0.3px;">Tips & Panduan Perjalanan</b>
-        <ul>
-            <li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> dengan total <b>{fmt_id(top_loc_val)} {satuan.lower()}</b>.</li>
-            <li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>
-            <li>Disarankan berangkat lebih awal di luar jam/hari puncak serta pastikan kondisi kendaraan dan jadwal keberangkatan sebelum menuju lokasi.</li>
-            <li>Pantau informasi cuaca dan lalu lintas terbaru melalui kanal resmi Dishub Aceh atau hubungi layanan darurat jika diperlukan.</li>
-        </ul>
+        <b style="color:#041c54;text-transform:uppercase;font-size:10px;letter-spacing:0.3px;">Tips & Panduan Perjalanan</b>
+        <ul>{tips_items}</ul>
     </div>
     """, unsafe_allow_html=True)
 
@@ -568,7 +665,7 @@ with b2:
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 
 # ------------------------------------------
-# BLOK 3 (KANAN) — BARPLOT BESAR & LEGEND 3 PERIODE RAPI
+# BLOK 3 (KANAN)
 # ------------------------------------------
 with b3:
     st.markdown(f'<div class="chart-hdr" style="margin-top:0;">{loc_title.upper()}</div>', unsafe_allow_html=True)
