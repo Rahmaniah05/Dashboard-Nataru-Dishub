@@ -158,12 +158,30 @@ st.markdown("""
         margin-top: 8px;
     }
 
-    /* TIPS DI BAWAH LAYANAN DARURAT */
+    /* TIPS DI BAWAH LAYANAN DARURAT (MENTOK BAWAH & LENGKAP) */
     .tips-box {
         background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-        border: 1px solid #cbd5e1; border-left: 4px solid #d4af37;
-        border-radius: 8px; padding: 9px 12px;
-        font-size: 10.5px; color: #1e293b; line-height: 1.48;
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid #d4af37;
+        border-radius: 9px;
+        padding: 12px 14px;
+        font-size: 11px;
+        color: #1e293b;
+        line-height: 1.55;
+        min-height: 132px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .tips-box ul {
+        margin: 6px 0 0 0;
+        padding-left: 16px;
+    }
+    .tips-box li {
+        margin-bottom: 4px;
+    }
+    .tips-box li:last-child {
+        margin-bottom: 0;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -447,9 +465,13 @@ with b1:
     </div>
 
     <div class="tips-box">
-        <b style="color:#041c54;text-transform:uppercase;font-size:10px;">Tips Perjalanan</b><br>
-        • Terpadat: <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()})<br>
-        • Puncak: <b>{puncak_h}</b>.{puncak_banding_text}
+        <b style="color:#041c54;text-transform:uppercase;font-size:10.5px;letter-spacing:0.3px;">Tips & Panduan Perjalanan</b>
+        <ul>
+            <li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> dengan total <b>{fmt_id(top_loc_val)} {satuan.lower()}</b>.</li>
+            <li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>
+            <li>Disarankan berangkat lebih awal di luar jam/hari puncak serta pastikan kondisi kendaraan dan jadwal keberangkatan sebelum menuju lokasi.</li>
+            <li>Pantau informasi cuaca dan lalu lintas terbaru melalui kanal resmi Dishub Aceh atau hubungi layanan darurat jika diperlukan.</li>
+        </ul>
     </div>
     """, unsafe_allow_html=True)
 
