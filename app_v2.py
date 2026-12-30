@@ -215,6 +215,20 @@ st.markdown("""
     .tips-box ul { margin: 6px 0 0 0; padding-left: 16px; }
     .tips-box li { margin-bottom: 4px; }
     .tips-box li:last-child { margin-bottom: 0; }
+    
+    /* TOMBOL KALENDER RAPI & TIDAK KEPOTONG */
+    div[data-testid="column"] button {
+        padding: 4px 1px !important;
+        min-height: 38px !important;
+        line-height: 1.15 !important;
+    }
+    div[data-testid="column"] button p {
+        font-size: 9.5px !important;
+        font-weight: 700 !important;
+        white-space: pre-line !important;
+        text-align: center !important;
+        margin: 0 !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -683,13 +697,12 @@ with b2:
             with cols_kal[idx]:
                 is_selected = (st.session_state["selected_h"] == h)
                 if st.button(
-                    f"{tgl_num}\n{dot} {lbl_h}",
+                    f"{tgl_num}\n{dot}",
                     key=f"kal_{mode_key}_{h}",
+                    help=f"{tgl_num} ({lbl_h})",
                     use_container_width=True,
                     type="primary" if is_selected else "secondary",
                 ):
-                    st.session_state["selected_h"] = None if is_selected else h
-                    st.rerun()
 
     # Tampilkan detail tanggal yang sedang diklik
     sel_h = st.session_state.get("selected_h")
