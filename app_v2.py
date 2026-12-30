@@ -31,11 +31,11 @@ st.markdown("""
     header[data-testid="stHeader"] { display: none; }
 
     .block-container {
-        padding: 0.45rem 0.9rem 0.3rem 0.9rem !important;
+        padding: 0.5rem 1rem 0.4rem 1rem !important;
         max-width: 100% !important;
     }
-    div[data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
-    div[data-testid="stHorizontalBlock"] { gap: 0.55rem !important; }
+    div[data-testid="stVerticalBlock"] { gap: 0.45rem !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 0.6rem !important; }
 
     /* HEADER UTAMA */
     .header-banner {
@@ -86,18 +86,21 @@ st.markdown("""
     .legend-kal {
         background: #ffffff; border: 1px solid #cbd5e1;
         border-left: 3.5px solid #d4af37; border-radius: 6px;
-        padding: 3px 8px; font-size: 10.5px; color: #334155;
+        padding: 5px 10px; font-size: 11px; color: #334155;
+        line-height: 1.4;
+        margin-bottom: 4px;
     }
 
     /* GRID KALENDER: 10 KOLOM x 2 BARIS */
     .kal-grid {
         display: grid;
         grid-template-columns: repeat(10, minmax(0, 1fr));
-        gap: 3px;
+        gap: 4px;
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 8px;
-        padding: 3px;
+        padding: 6px 4px;
+        margin-bottom: 4px;
     }
 
     /* KARTU KONTAK DARURAT */
@@ -270,8 +273,16 @@ laut_daily, laut_loc, laut_rute, laut_last = process_laut()
 tol_daily, tol_loc, tol_last = process_tol()
 
 # ==========================================
-# 4. PILIH MODA & HEADER (1 HEADER SAJA, TIDAK DOBEL)
+# 4. HEADER & PILIH MODA
 # ==========================================
+logo_dishub_b64 = img_to_base64("logo dishub.jpg")
+logo_aceh_b64 = img_to_base64("logo dinas pemerintahan.jpg")
+img_kiri = f'<img src="data:image/jpeg;base64,{logo_dishub_b64}" style="height:44px; width:auto; border-radius:6px; display:block;">' if logo_dishub_b64 else ""
+img_kanan = f'<img src="data:image/jpeg;base64,{logo_aceh_b64}" style="height:44px; width:auto; border-radius:6px; background:white; padding:2px; display:block;">' if logo_aceh_b64 else ""
+
+# Placeholder header supaya bisa langsung tampilkan jam update sesuai moda yang dipilih
+header_placeholder = st.empty()
+
 _, col_mid, _ = st.columns([1, 2.4, 1])
 with col_mid:
     moda = st.radio(
@@ -292,12 +303,8 @@ else:
     has_flow = False
 
 last_str = last_dt.strftime("%d %b %Y, %H:%M WIB") if pd.notna(last_dt) else "Belum tersedia"
-logo_dishub_b64 = img_to_base64("logo dishub.jpg")
-logo_aceh_b64 = img_to_base64("logo dinas pemerintahan.jpg")
-img_kiri = f'<img src="data:image/jpeg;base64,{logo_dishub_b64}" style="height:44px; width:auto; border-radius:6px; display:block;">' if logo_dishub_b64 else ""
-img_kanan = f'<img src="data:image/jpeg;base64,{logo_aceh_b64}" style="height:44px; width:auto; border-radius:6px; background:white; padding:2px; display:block;">' if logo_aceh_b64 else ""
 
-st.markdown(f"""
+header_placeholder.markdown(f"""
 <div class="header-banner">
     <div style="flex:0 0 auto;">{img_kiri}</div>
     <div class="header-center">
@@ -418,7 +425,7 @@ with blok_kiri:
         )
     st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
 
-    # Grafik Perbandingan Harian (semua garis solid, label bawah tidak terpotong)
+    # Grafik Perbandingan Harian (semua garis solid, tinggi seimbang dengan blok kanan)
     label_judul_tren = "KENDARAAN" if "Tol" in moda else "PENUMPANG"
     st.markdown(
         f'<div class="chart-box"><div class="chart-title">PERBANDINGAN {label_judul_tren} HARIAN</div></div>',
@@ -452,7 +459,7 @@ with blok_kiri:
         plot_bgcolor="white",
         paper_bgcolor="white",
         margin=dict(l=8, r=8, t=18, b=22),
-        height=175,
+        height=225,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickfont=dict(size=10)),
         xaxis=dict(title="", showgrid=False, fixedrange=True, tickfont=dict(size=9.5)),
@@ -476,7 +483,7 @@ with blok_kanan:
             </div>
             """, unsafe_allow_html=True)
 
-    # Grafik 1: Lokasi Terpadat
+    # Grafik 1: Lokasi Terpadat (semua 8 nama tampil utuh)
     st.markdown(f'<div class="chart-box"><div class="chart-title">{loc_title.upper()} (PERBANDINGAN TAHUN)</div></div>', unsafe_allow_html=True)
     if not df_loc_all.empty and loc_col in df_loc_all.columns:
         df_loc_clean = df_loc_all.copy()
@@ -503,10 +510,10 @@ with blok_kanan:
             plot_bgcolor="white",
             paper_bgcolor="white",
             margin=dict(l=8, r=8, t=18, b=18),
-            height=165,
+            height=210,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
             xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9.5)),
-            yaxis=dict(title="", fixedrange=True, automargin=True, tickfont=dict(size=10, color="#041c54")),
+            yaxis=dict(title="", fixedrange=True, automargin=True, dtick=1, tickfont=dict(size=10.5, color="#041c54")),
             hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
         )
         st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
@@ -523,7 +530,7 @@ with blok_kanan:
             plot_bgcolor="white",
             paper_bgcolor="white",
             margin=dict(l=8, r=8, t=18, b=20),
-            height=145,
+            height=155,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
             xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9.5)),
             yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9.5)),
