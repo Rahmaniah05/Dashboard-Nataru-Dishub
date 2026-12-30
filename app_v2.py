@@ -583,7 +583,6 @@ with b1:
             '</div>'
         )
     else:
-        else:
         bottom_b1_html = (
             '<div class="panel" style="margin-bottom:0;">'
             '<div class="panel-hdr">INFO & FASILITAS TOL SIBANCEH</div>'
