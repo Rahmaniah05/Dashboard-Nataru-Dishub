@@ -177,7 +177,7 @@ st.markdown("""
         line-height: 1.25;
     }
 
-    /* BAR JUDUL UNTUK GRAFIK PLOTLY (DISAMAKAN DENGAN .panel-hdr) */
+    /* BAR JUDUL UNTUK GRAFIK PLOTLY */
     .chart-hdr {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
         color: #ffffff;
@@ -185,11 +185,11 @@ st.markdown("""
         font-weight: 800;
         letter-spacing: 0.4px;
         text-transform: uppercase;
-        padding: 9px 14px;
+        padding: 7px 14px;
         border-radius: 9px 9px 0 0;
         border-bottom: 2.5px solid #d4af37;
         margin-top: 8px;
-        line-height: 1.25;
+        line-height: 1.5;
         display: block;
     }
 
@@ -621,35 +621,38 @@ with b2:
         h_int_show = None
         is_filtered = False
 
-    # STATUS TERKINI (RINGKAS — IKUT BERUBAH SAAT TANGGAL DIKLIK)
+    # STATUS TERKINI 
     if h_int_show is not None:
         h_show = format_h(h_int_show)
         tgl_show = h_to_tgl(h_int_show)
         val_show = h_val_map.get(h_int_show)
         if val_show is None:
             st_bg, st_bdr, st_col = "#f1f5f9", "#64748b", "#334155"
-            st_ico, st_lbl = "⚪", "BELUM ADA DATA"
+            st_ico, st_status = "⚪", "Belum ada data"
+            st_sub = "Belum ada laporan yang masuk pada tanggal ini."
         elif avg_utama > 0 and (val_show / avg_utama) >= 1.2:
             st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
-            st_ico, st_lbl = "🔴", f"PADAT ({fmt_id(val_show)} {satuan.lower()})"
+            st_ico, st_status = "🔴", "PADAT"
+            st_sub = f"Total tercatat <b>{fmt_id(val_show)} {satuan.lower()}</b>"
         elif avg_utama > 0 and (val_show / avg_utama) >= 0.85:
             st_bg, st_bdr, st_col = "#fffbeb", "#f59e0b", "#92400e"
-            st_ico, st_lbl = "🟡", f"RAMAI LANCAR ({fmt_id(val_show)} {satuan.lower()})"
+            st_ico, st_status = "🟡", "RAMAI LANCAR"
+            st_sub = f"Total tercatat <b>{fmt_id(val_show)} {satuan.lower()}</b>"
         else:
             st_bg, st_bdr, st_col = "#f0fdf4", "#16a34a", "#166534"
-            st_ico, st_lbl = "🟢", f"LANCAR ({fmt_id(val_show)} {satuan.lower()})"
+            st_ico, st_status = "🟢", "LANCAR"
+            st_sub = f"Total tercatat <b>{fmt_id(val_show)} {satuan.lower()}</b>"
 
-        reset_link = '<a href="?" target="_self" style="color:#64748b;text-decoration:none;font-size:11px;font-weight:700;">✕ Reset</a>' if is_filtered else ""
         label_hdr = "Status Tanggal" if is_filtered else "Status Terkini"
 
         st.markdown(
-            f'<div class="status-box" style="background:{st_bg};border-left-color:{st_bdr};display:flex;justify-content:space-between;align-items:center;">'
-            f'<div class="status-title" style="color:{st_col};">{st_ico} {label_hdr} ({tgl_show} / {h_show}): {st_lbl}</div>'
-            f'{reset_link}'
+            f'<div class="status-box" style="background:{st_bg};border-left-color:{st_bdr};">'
+            f'<div class="status-title" style="color:{st_col};margin-bottom:2px;">{st_ico} {label_hdr} ({tgl_show} / {h_show}): {st_status}</div>'
+            f'<div style="font-size:11px;color:{st_col};line-height:1.3;">{st_sub}</div>'
             f'</div>',
             unsafe_allow_html=True,
         )
-
+        
     # KALENDER KEPADATAN (HTML/CSS RAPI + BISA DIKLIK)
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
