@@ -23,129 +23,133 @@ SHEET_LAUT_ID = "1lkMLuR2-dJvlwFbPm9CDBWD3qYsQ252YS-tlAaXe13g"
 SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 
 # ==========================================
-# 2. CUSTOM CSS (3-BLOK LANDSCAPE — LEGA & RAPI)
+# 2. CUSTOM CSS (FINAL — 1 LAYAR PENUH & RAPI)
 # ==========================================
 st.markdown("""
 <style>
-    .stApp { background-color: #f1f5f9; }
+    .stApp { background-color: #eef2f6; }
     header[data-testid="stHeader"] { display: none; }
+    footer { display: none; }
 
     .block-container {
-        padding: 0.7rem 1.2rem 0.6rem 1.2rem !important;
+        padding: 0.45rem 0.85rem 0.35rem 0.85rem !important;
         max-width: 100% !important;
     }
-    /* Jarak antar kotak & antar kolom dilonggarkan agar tidak dempet */
-    div[data-testid="stVerticalBlock"] { gap: 0.75rem !important; }
-    div[data-testid="stHorizontalBlock"] { gap: 1.1rem !important; }
+    div[data-testid="stVerticalBlock"] { gap: 0.45rem !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 0.65rem !important; }
 
-    /* HEADER UTAMA */
-    .header-banner {
-        background: linear-gradient(110deg, #041c54 0%, #0a2f7c 50%, #041c54 100%);
+    /* HEADER TIPIS & MENYATU */
+    .hdr-wrap {
+        background: linear-gradient(110deg, #041c54 0%, #0a2f7c 55%, #041c54 100%);
         color: #ffffff;
-        padding: 10px 22px;
-        border-radius: 12px;
+        padding: 7px 14px;
+        border-radius: 10px;
         border-bottom: 3px solid #d4af37;
-        box-shadow: 0 4px 12px rgba(4, 28, 84, 0.16);
+        box-shadow: 0 3px 10px rgba(4, 28, 84, 0.16);
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 4px;
+        gap: 12px;
     }
-    .header-center { flex: 1; text-align: center; }
-    .header-title {
-        font-size: 20px; font-weight: 800; color: #ffffff;
-        margin: 0; line-height: 1.15; letter-spacing: 0.2px;
-    }
-    .header-sub { font-size: 11.5px; color: #dbeafe; margin: 3px 0 0 0; }
+    .hdr-title { font-size: 16.5px; font-weight: 800; color: #fff; margin: 0; line-height: 1.15; }
+    .hdr-sub { font-size: 10.5px; color: #dbeafe; margin: 2px 0 0 0; }
 
-    /* KARTU KPI */
-    .kpi-card {
-        background: #ffffff; padding: 10px 14px; border-radius: 10px;
-        box-shadow: 0 2px 6px rgba(4, 28, 84, 0.05);
-        border: 1px solid #e2e8f0;
-        border-top: 3px solid #041c54;
+    /* PILIHAN MODA DI KANAN HEADER */
+    div[data-testid="stRadio"] > div {
+        flex-direction: row;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 8px;
     }
-    .kpi-label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-value { font-size: 21px; font-weight: 800; color: #041c54; margin: 3px 0 4px 0; }
-    .kpi-badge-up { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
-    .kpi-badge-down { display: inline-block; background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
-    .kpi-badge-neutral { display: inline-block; background: #f1f5f9; color: #041c54; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; }
-
-    /* TABEL RINGKAS TOTAL TAHUNAN */
-    .tbl-tahun {
-        width: 100%; border-collapse: collapse; background: #ffffff;
-        border-radius: 0 0 8px 8px; overflow: hidden; border: 1px solid #e2e8f0;
-        font-size: 11.5px;
-    }
-    .tbl-tahun td {
-        padding: 7px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54;
-    }
-    .tbl-tahun tr:last-child td { border-bottom: none; }
-    .tbl-tahun .aktif-row { background: #fffbeb; font-weight: 800; }
-
-    /* BAR JUDUL GRAFIK */
-    .chart-box {
-        background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
-        padding: 6px 12px;
-        border-radius: 8px 8px 2px 2px;
-        border-bottom: 2.5px solid #d4af37;
-        margin-top: 2px;
-    }
-    .chart-title {
-        font-size: 11.5px; font-weight: 800; color: #ffffff;
-        margin: 0; letter-spacing: 0.3px; text-transform: uppercase;
+    div[data-testid="stRadio"] > div > label {
+        background: #ffffff;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1.5px solid #cbd5e1;
+        font-weight: 700;
+        color: #041c54;
+        font-size: 11px;
+        box-shadow: 0 2px 5px rgba(4, 28, 84, 0.06);
     }
 
-    /* LEGEND + KALENDER */
-    .kal-wrapper {
+    /* PANEL UTAMA (HTML MURNI BIAR NOL SPASI GAIB) */
+    .panel {
         background: #ffffff;
         border: 1px solid #cbd5e1;
-        border-radius: 0 0 8px 8px;
-        padding: 8px 10px 10px 10px;
-    }
-    .legend-kal-inline {
-        font-size: 10.5px;
-        color: #334155;
-        line-height: 1.5;
-        padding-bottom: 7px;
+        border-radius: 9px;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(4, 28, 84, 0.05);
         margin-bottom: 7px;
-        border-bottom: 1px solid #e2e8f0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
     }
-    .kal-grid {
-        display: grid;
-        grid-template-columns: repeat(10, minmax(0, 1fr));
-        gap: 5px;
+    .panel-hdr {
+        background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.35px;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        border-bottom: 2.5px solid #d4af37;
     }
+    .panel-body { padding: 8px 10px; }
 
-    /* KONTAK DARURAT 2x2 */
-    .contact-card {
-        background: #ffffff; border-radius: 8px; padding: 8px 6px;
-        border: 1px solid #e2e8f0; border-top: 3px solid #d4af37;
-        box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
+    /* KPI DALAM PANEL */
+    .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .kpi-mini {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-top: 3px solid #041c54;
+        border-radius: 7px;
+        padding: 6px 8px;
+    }
+    .kpi-lbl { font-size: 9px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .kpi-val { font-size: 18px; font-weight: 800; color: #041c54; margin: 1px 0 2px 0; line-height: 1.1; }
+    .bdg-up { display: inline-block; background: #dcfce7; color: #166534; padding: 1px 6px; border-radius: 99px; font-size: 9.5px; font-weight: 700; }
+    .bdg-dn { display: inline-block; background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 99px; font-size: 9.5px; font-weight: 700; }
+    .bdg-nt { display: inline-block; background: #e2e8f0; color: #041c54; padding: 1px 6px; border-radius: 99px; font-size: 9.5px; font-weight: 700; }
+
+    /* TABEL TAHUNAN */
+    .tbl-th { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .tbl-th td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
+    .tbl-th tr:last-child td { border-bottom: none; }
+    .tbl-th .aktif { background: #fffbeb; font-weight: 800; }
+
+    /* KONTAK 2x2 */
+    .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .ct-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-top: 2.5px solid #d4af37;
+        border-radius: 7px;
+        padding: 6px 4px;
         text-align: center;
     }
-    .contact-name { font-size: 9.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
-    .contact-num { font-size: 18px; font-weight: 800; color: #041c54; margin-top: 2px; }
+    .ct-name { font-size: 8.5px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .ct-num { font-size: 16px; font-weight: 800; color: #041c54; line-height: 1.15; }
 
-    /* KOTAK TIPS */
-    .insight-box {
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-        border: 1px solid #cbd5e1; border-left: 4px solid #d4af37;
-        border-radius: 8px; padding: 10px 14px; color: #041c54;
-        box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
+    /* KALENDER */
+    .kal-legend {
+        font-size: 10px; color: #334155;
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+        padding-bottom: 5px; margin-bottom: 5px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .kal-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+
+    /* BAR JUDUL UNTUK GRAFIK PLOTLY */
+    .chart-hdr {
+        background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
+        color: #ffffff; font-size: 11px; font-weight: 800;
+        letter-spacing: 0.35px; text-transform: uppercase;
+        padding: 5px 10px; border-radius: 9px 9px 0 0;
+        border-bottom: 2.5px solid #d4af37;
     }
 
-    /* PILIHAN MODA */
-    div.row-widget.stRadio > div { flex-direction: row; justify-content: center; gap: 10px; }
-    div.row-widget.stRadio > div > label {
-        background: #ffffff; padding: 5px 14px; border-radius: 8px;
-        border: 1px solid #cbd5e1; font-weight: 600; color: #041c54;
-        font-size: 12px;
+    /* TIPS */
+    .tips-box {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #cbd5e1; border-left: 4px solid #d4af37;
+        border-radius: 8px; padding: 7px 10px;
+        font-size: 10.5px; color: #1e293b; line-height: 1.38;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -155,6 +159,13 @@ def img_to_base64(path):
     if p.exists():
         return base64.b64encode(p.read_bytes()).decode()
     return ""
+
+def short_periode(p):
+    # "2026/2027" -> "26/27" biar legend grafik muat 1 baris
+    parts = str(p).split("/")
+    if len(parts) == 2 and len(parts[0]) == 4 and len(parts[1]) == 4:
+        return f"{parts[0][2:]}/{parts[1][2:]}"
+    return str(p)
 
 # ==========================================
 # 3. KONEKSI GOOGLE SHEETS (AUTO-UPDATE 30 DETIK)
@@ -189,8 +200,7 @@ def read_gsheet(sheet_id, tab_names):
     if not data:
         return pd.DataFrame()
 
-    cols = []
-    seen = {}
+    cols, seen = [], {}
     for i, c in enumerate(data[0]):
         name = c.strip() if c.strip() != "" else f"Kolom_{i+1}"
         if name in seen:
@@ -247,15 +257,9 @@ def process_laut():
     df["Total"] = clean_num(df["JUMLAH PENUMPANG"])
     df["Datang"] = clean_num(df["KEDATANGAN BALOHAN"]) if "KEDATANGAN BALOHAN" in df.columns else 0
     df["Berangkat"] = clean_num(df["KEBERANGKATAN BALOHAN"]) if "KEBERANGKATAN BALOHAN" in df.columns else 0
-
-    asal = df["PELABUHAN ASAL"].astype(str).str.strip() if "PELABUHAN ASAL" in df.columns else "-"
-    tujuan = df["TUJUAN"].astype(str).str.strip() if "TUJUAN" in df.columns else "-"
-    df["Rute"] = asal + " → " + tujuan
-
     daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
     loc = df.groupby(["Periode", "NAMA KAPAL"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
-    rute = df.groupby(["Periode", "Rute"], as_index=False)["Total"].sum()
-    return daily, loc, rute, last_dt
+    return daily, loc, last_dt
 
 def process_tol():
     df = read_gsheet(SHEET_TOL_ID, ["Form_Responses1", "Form Responses 1"])
@@ -287,51 +291,47 @@ with st.sidebar:
         st.rerun()
 
 darat_daily, darat_loc, darat_last = process_darat()
-laut_daily, laut_loc, laut_rute, laut_last = process_laut()
+laut_daily, laut_loc, laut_last = process_laut()
 tol_daily, tol_loc, tol_last = process_tol()
 
 # ==========================================
-# 4. HEADER & PILIH MODA
+# 4. HEADER & PILIH MODA (1 BARIS TIPIS)
 # ==========================================
-logo_dishub_b64 = img_to_base64("logo dishub.jpg")
-logo_aceh_b64 = img_to_base64("logo dinas pemerintahan.jpg")
-img_kiri = f'<img src="data:image/jpeg;base64,{logo_dishub_b64}" style="height:44px; width:auto; border-radius:6px; display:block;">' if logo_dishub_b64 else ""
-img_kanan = f'<img src="data:image/jpeg;base64,{logo_aceh_b64}" style="height:44px; width:auto; border-radius:6px; background:white; padding:2px; display:block;">' if logo_aceh_b64 else ""
-
-header_placeholder = st.empty()
-
-_, col_mid, _ = st.columns([1, 2.4, 1])
-with col_mid:
+h_kiri, h_kanan = st.columns([1.45, 1], gap="small")
+with h_kiri:
+    hdr_slot = st.empty()
+with h_kanan:
     moda = st.radio(
-        "Pilih Moda Transportasi:",
-        ["Moda Darat (Terminal)", "Moda Laut (Penyeberangan)", "Tol Sibanceh (Kendaraan)"],
+        "Pilih Moda:",
+        ["Darat (Terminal)", "Laut (Penyeberangan)", "Tol Sibanceh"],
         horizontal=True,
         label_visibility="collapsed"
     )
 
-if "Moda Darat" in moda:
+if "Darat" in moda:
     df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = darat_daily, darat_loc, "Lokasi Terminal", "Penumpang", "Terminal Terpadat", darat_last
     has_flow = True
-elif "Moda Laut" in moda:
-    df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = laut_daily, laut_loc, "NAMA KAPAL", "Penumpang", "Kapal Penyeberangan Terpadat", laut_last
+elif "Laut" in moda:
+    df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = laut_daily, laut_loc, "NAMA KAPAL", "Penumpang", "Kapal Terpadat", laut_last
     has_flow = True
 else:
     df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = tol_daily, tol_loc, "Gerbang", "Kendaraan", "Gerbang Tol Terpadat", tol_last
     has_flow = False
 
 last_str = last_dt.strftime("%d %b %Y, %H:%M WIB") if pd.notna(last_dt) else "Belum tersedia"
+logo_dishub_b64 = img_to_base64("logo dishub.jpg")
+logo_aceh_b64 = img_to_base64("logo dinas pemerintahan.jpg")
+img_kiri = f'<img src="data:image/jpeg;base64,{logo_dishub_b64}" style="height:36px;width:auto;border-radius:5px;display:block;">' if logo_dishub_b64 else ""
+img_kanan = f'<img src="data:image/jpeg;base64,{logo_aceh_b64}" style="height:36px;width:auto;border-radius:5px;background:#fff;padding:2px;display:block;">' if logo_aceh_b64 else ""
 
-header_placeholder.markdown(f"""
-<div class="header-banner">
-    <div style="flex:0 0 auto;">{img_kiri}</div>
-    <div class="header-center">
-        <div class="header-title">Informasi Arus Libur Tahun Baru 2026</div>
-        <div class="header-sub">
-            Pantauan langsung periode H-7 (18 Des) s.d. H+12 (6 Jan) &nbsp;•&nbsp;
-            <span style="color:#f3d57a; font-weight:700;">Update: {last_str}</span>
-        </div>
+hdr_slot.markdown(f"""
+<div class="hdr-wrap">
+    {img_kiri}
+    <div style="flex:1;min-width:0;">
+        <div class="hdr-title">Informasi Arus Libur Tahun Baru 2026</div>
+        <div class="hdr-sub">Dishub Aceh • H-7 (18 Des) s.d. H+12 (6 Jan) • <span style="color:#f3d57a;font-weight:700;">Update: {last_str}</span></div>
     </div>
-    <div style="flex:0 0 auto;">{img_kanan}</div>
+    {img_kanan}
 </div>
 """, unsafe_allow_html=True)
 
@@ -354,63 +354,68 @@ top_loc_name = df_loc.iloc[-1][loc_col] if not df_loc.empty else "-"
 top_loc_val = df_loc.iloc[-1]["Total"] if not df_loc.empty else 0
 
 # ==========================================
-# 5. LAYOUT UTAMA 3 BLOK (LANDSCAPE LEGA)
+# 5. LAYOUT UTAMA 3 BLOK (1 LAYAR PENUH)
 # ==========================================
-b1, b2, b3 = st.columns([0.92, 1.45, 1.25], gap="medium")
+b1, b2, b3 = st.columns([0.92, 1.48, 1.25], gap="small")
 
 # ------------------------------------------
-# BLOK 1 (KIRI): KPI + TOTAL TAHUNAN + KONTAK DARURAT
+# BLOK 1 (KIRI): DIGABUNG 1 HTML UTUH (NOL SPASI GAIB)
 # ------------------------------------------
 with b1:
-    st.markdown(f'<div class="chart-box"><div class="chart-title">RINGKASAN {p_utama}</div></div>', unsafe_allow_html=True)
-
     if p_banding:
         tot_banding = df_plot[df_plot["Periode"] == p_banding]["Total"].sum()
         pct = ((tot_utama - tot_banding) / tot_banding * 100) if tot_banding > 0 else 0
-        b_cls = "kpi-badge-up" if pct >= 0 else "kpi-badge-down"
+        b_cls = "bdg-up" if pct >= 0 else "bdg-dn"
         arrow = "▲" if pct >= 0 else "▼"
-        badge_html = f'<span class="{b_cls}">{arrow} {pct:+.1f}% vs {p_banding}</span>'
+        badge_html = f'<span class="{b_cls}">{arrow} {pct:+.1f}% vs {short_periode(p_banding)}</span>'
     else:
-        badge_html = f'<span class="kpi-badge-neutral">{satuan}</span>'
+        badge_html = f'<span class="bdg-nt">{satuan}</span>'
 
-    st.markdown(f"""
-    <div class="kpi-card">
-        <div class="kpi-label">Total {satuan} ({p_utama})</div>
-        <div class="kpi-value">{fmt_id(tot_utama)}</div>
-        {badge_html}
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown(f"""
-    <div class="kpi-card">
-        <div class="kpi-label">Rata-rata / Hari & Puncak ({puncak_h})</div>
-        <div class="kpi-value">{fmt_id(avg_utama)}</div>
-        <span class="kpi-badge-neutral">Puncak: {fmt_id(puncak_val)}</span>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown('<div class="chart-box" style="margin-top:6px;"><div class="chart-title">TOTAL TAHUNAN</div></div>', unsafe_allow_html=True)
     tot_tahunan = df_all.groupby("Periode")["Total"].sum().sort_index(ascending=False)
     rows_th = ""
     for i, (per, val_th) in enumerate(tot_tahunan.items()):
-        cls_row = ' class="aktif-row"' if i == 0 else ""
-        rows_th += f'<tr{cls_row}><td>{per}</td><td style="text-align:right;font-weight:800;">{fmt_id(val_th)}</td></tr>'
-    st.markdown(f'<table class="tbl-tahun">{rows_th}</table>', unsafe_allow_html=True)
+        cls = ' class="aktif"' if i == 0 else ""
+        rows_th += f'<tr{cls}><td>{per}</td><td style="text-align:right;font-weight:800;">{fmt_id(val_th)}</td></tr>'
 
-    st.markdown('<div class="chart-box" style="margin-top:6px;"><div class="chart-title">LAYANAN DARURAT</div></div>', unsafe_allow_html=True)
-    c_r1a, c_r1b = st.columns(2)
-    with c_r1a:
-        st.markdown('<div class="contact-card"><div class="contact-name">Darurat</div><div class="contact-num">112</div></div>', unsafe_allow_html=True)
-    with c_r1b:
-        st.markdown('<div class="contact-card"><div class="contact-name">Polisi</div><div class="contact-num">110</div></div>', unsafe_allow_html=True)
-    c_r2a, c_r2b = st.columns(2)
-    with c_r2a:
-        st.markdown('<div class="contact-card"><div class="contact-name">Basarnas</div><div class="contact-num">115</div></div>', unsafe_allow_html=True)
-    with c_r2b:
-        st.markdown('<div class="contact-card"><div class="contact-name">Info Tol</div><div class="contact-num">14080</div></div>', unsafe_allow_html=True)
+    st.markdown(f"""
+    <div class="panel">
+        <div class="panel-hdr">RINGKASAN {p_utama}</div>
+        <div class="panel-body">
+            <div class="kpi-row">
+                <div class="kpi-mini">
+                    <div class="kpi-lbl">Total {satuan}</div>
+                    <div class="kpi-val">{fmt_id(tot_utama)}</div>
+                    {badge_html}
+                </div>
+                <div class="kpi-mini">
+                    <div class="kpi-lbl">Rata2/Hari • {puncak_h}</div>
+                    <div class="kpi-val">{fmt_id(avg_utama)}</div>
+                    <span class="bdg-nt">Puncak {fmt_id(puncak_val)}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-hdr">TOTAL TAHUNAN</div>
+        <table class="tbl-th">{rows_th}</table>
+    </div>
+
+    <div class="panel" style="margin-bottom:0;">
+        <div class="panel-hdr">LAYANAN DARURAT & INFO</div>
+        <div class="panel-body">
+            <div class="ct-grid">
+                <div class="ct-box"><div class="ct-name">Darurat</div><div class="ct-num">112</div></div>
+                <div class="ct-box"><div class="ct-name">Polisi</div><div class="ct-num">110</div></div>
+                <div class="ct-box"><div class="ct-name">Basarnas</div><div class="ct-num">115</div></div>
+                <div class="ct-box"><div class="ct-name">Info Tol</div><div class="ct-num">14080</div></div>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 # ------------------------------------------
-# BLOK 2 (TENGAH): KALENDER KEPADATAN + TREN HARIAN
+# BLOK 2 (TENGAH): KALENDER + GRAFIK HARIAN
 # ------------------------------------------
 with b2:
     batas_bawah = avg_utama * 0.85
@@ -420,10 +425,10 @@ with b2:
             f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span>'
             f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span>'
             f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Kosong</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
         )
     else:
-        legend_html = "Hijau: Lancar &nbsp;|&nbsp; Kuning: Sedang &nbsp;|&nbsp; Merah: Padat &nbsp;|&nbsp; Abu: Kosong"
+        legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
 
     hari_ini = pd.Timestamp.now().normalize()
     _, h_hari_ini = assign_nataru_label(hari_ini)
@@ -444,27 +449,28 @@ with b2:
         else:
             chip_bg, chip_col = "#dcfce7", "#166534"
 
-        box_style = "border:2px solid #041c54;background:#eff6ff;" if is_today else "border:1px solid #f1f5f9;background:#ffffff;"
+        box_style = "border:2px solid #041c54;background:#eff6ff;" if is_today else "border:1px solid #f1f5f9;background:#fff;"
         items_html += (
             f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;'
-            f'padding:4px 2px;border-radius:6px;{box_style}">'
-            f'<span style="font-size:10.5px;font-weight:800;color:#041c54;line-height:1.15;">{tgl_num:02d}</span>'
-            f'<span style="font-size:8.5px;font-weight:700;background:{chip_bg};color:{chip_col};'
-            f'padding:1px 5px;border-radius:999px;margin-top:2px;line-height:1.1;">{lbl_h}</span>'
+            f'padding:3px 1px;border-radius:6px;{box_style}">'
+            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num:02d}</span>'
+            f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
+            f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
             f'</div>'
         )
 
     st.markdown(f"""
-    <div class="chart-box"><div class="chart-title">KALENDER KEPADATAN</div></div>
-    <div class="kal-wrapper">
-        <div class="legend-kal-inline">{legend_html}</div>
-        <div class="kal-grid">{items_html}</div>
+    <div class="panel" style="margin-bottom:2px;">
+        <div class="panel-hdr">KALENDER KEPADATAN</div>
+        <div class="panel-body">
+            <div class="kal-legend">{legend_html}</div>
+            <div class="kal-grid">{items_html}</div>
+        </div>
     </div>
     """, unsafe_allow_html=True)
 
-    # Grafik Perbandingan Harian
     label_judul_tren = "KENDARAAN" if "Tol" in moda else "PENUMPANG"
-    st.markdown(f'<div class="chart-box" style="margin-top:6px;"><div class="chart-title">PERBANDINGAN {label_judul_tren} HARIAN</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="chart-hdr">PERBANDINGAN {label_judul_tren} HARIAN</div>', unsafe_allow_html=True)
 
     fig = go.Figure()
     periode_list = sorted(df_plot["Periode"].unique(), reverse=True)
@@ -476,15 +482,15 @@ with b2:
             sub = sub[sub["Total"] > 0]
             width = 3.0
         else:
-            width = 1.9
+            width = 1.8
         color = warna_periode[i % len(warna_periode)]
         fig.add_trace(go.Scatter(
             x=[format_h(h) for h in sub["H"]],
             y=sub["Total"],
             mode="lines+markers",
-            name=f"{p}",
+            name=short_periode(p),
             line=dict(color=color, width=width, dash="solid", shape="spline"),
-            marker=dict(size=5 if i == 0 else 3.5),
+            marker=dict(size=5 if i == 0 else 3),
             hovertemplate=f"<b>%{{x}}</b><br>{p}: %{{y:,.0f}} {satuan}<extra></extra>"
         ))
 
@@ -492,9 +498,9 @@ with b2:
         hovermode="x unified",
         plot_bgcolor="white",
         paper_bgcolor="white",
-        margin=dict(l=10, r=10, t=30, b=28),
-        height=310,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
+        margin=dict(l=6, r=8, t=26, b=24),
+        height=305,
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=10)),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickfont=dict(size=9.5)),
         xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=0, tickfont=dict(size=8.5)),
         hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
@@ -505,12 +511,13 @@ with b2:
 # BLOK 3 (KANAN): LOKASI TERPADAT + BERANGKAT VS DATANG + TIPS
 # ------------------------------------------
 with b3:
-    st.markdown(f'<div class="chart-box"><div class="chart-title">{loc_title.upper()}</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="chart-hdr">{loc_title.upper()}</div>', unsafe_allow_html=True)
     if not df_loc_all.empty and loc_col in df_loc_all.columns:
         df_loc_clean = df_loc_all.copy()
         df_loc_clean["Label_Bersih"] = df_loc_clean[loc_col].astype(str).apply(
             lambda x: re.sub(r'^(Terminal|Gerbang\s+Tol|Gerbang)\s+', '', x, flags=re.IGNORECASE).strip()
         )
+        df_loc_clean["Thn"] = df_loc_clean["Periode"].apply(short_periode)
         urutan_loc = df_loc_clean.groupby("Label_Bersih")["Total"].sum().sort_values(ascending=True).tail(8).index.tolist()
         df_loc_top = df_loc_clean[df_loc_clean["Label_Bersih"].isin(urutan_loc)].copy()
 
@@ -518,7 +525,7 @@ with b3:
             df_loc_top,
             x="Total",
             y="Label_Bersih",
-            color="Periode",
+            color="Thn",
             barmode="group",
             orientation="h",
             category_orders={"Label_Bersih": urutan_loc},
@@ -528,29 +535,29 @@ with b3:
             hovermode="y unified",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=10, r=10, t=28, b=20),
-            height=215,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9)),
+            margin=dict(l=6, r=8, t=26, b=16),
+            height=210,
+            legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
             xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9)),
             yaxis=dict(title="", fixedrange=True, automargin=True, dtick=1, tickfont=dict(size=9.5, color="#041c54")),
             hoverlabel=dict(bgcolor="#041c54", font_size=11, font_color="white")
         )
         st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 
-    st.markdown('<div class="chart-box" style="margin-top:6px;"><div class="chart-title">BERANGKAT VS DATANG</div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="chart-hdr">BERANGKAT VS DATANG</div>', unsafe_allow_html=True)
     if has_flow and "Berangkat" in df_all.columns and "Datang" in df_all.columns:
         df_flow = df_all.groupby("Periode", as_index=False)[["Berangkat", "Datang"]].sum().sort_values("Periode", ascending=False)
         fig_flow = go.Figure()
-        fig_flow.add_trace(go.Bar(name="Berangkat", x=df_flow["Periode"], y=df_flow["Berangkat"], marker_color="#041c54"))
-        fig_flow.add_trace(go.Bar(name="Datang", x=df_flow["Periode"], y=df_flow["Datang"], marker_color="#d4af37"))
+        fig_flow.add_trace(go.Bar(name="Berangkat", x=[short_periode(p) for p in df_flow["Periode"]], y=df_flow["Berangkat"], marker_color="#041c54"))
+        fig_flow.add_trace(go.Bar(name="Datang", x=[short_periode(p) for p in df_flow["Periode"]], y=df_flow["Datang"], marker_color="#d4af37"))
         fig_flow.update_layout(
             barmode="group",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=10, r=10, t=26, b=22),
-            height=165,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9)),
-            xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9)),
+            margin=dict(l=6, r=8, t=24, b=18),
+            height=150,
+            legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
+            xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9.5)),
             yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9)),
         )
         st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
@@ -563,14 +570,12 @@ with b3:
         if not df_b.empty:
             pb_row = df_b.sort_values("Total", ascending=False).head(1)
             pb_h = format_h(int(pb_row["H"].values[0]))
-            puncak_banding_text = f" Sebelumnya ({p_banding}): <b>{pb_h}</b>."
+            puncak_banding_text = f" Sebelumnya ({short_periode(p_banding)}): <b>{pb_h}</b>."
 
     st.markdown(f"""
-    <div class="insight-box" style="margin-top:6px;">
-        <div style="font-size:11px;font-weight:800;color:#041c54;margin-bottom:3px;">TIPS PERJALANAN</div>
-        <ul style="margin:0;padding-left:16px;line-height:1.4;font-size:10.5px;color:#1e293b;">
-            <li>Terpadat: <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>
-            <li>Puncak: <b>{puncak_h}</b>.{puncak_banding_text}</li>
-        </ul>
+    <div class="tips-box">
+        <b style="color:#041c54;text-transform:uppercase;font-size:10px;">Tips Perjalanan</b><br>
+        • Terpadat: <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()})<br>
+        • Puncak: <b>{puncak_h}</b>.{puncak_banding_text}
     </div>
     """, unsafe_allow_html=True)
