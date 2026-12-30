@@ -182,7 +182,7 @@ st.markdown("""
         line-height: 1.4;
     }
 
-    /* BAR JUDUL UNTUK GRAFIK PLOTLY (DISAMAKAN DENGAN .panel-hdr, TIDAK GEPENG) */
+    /* BAR JUDUL UNTUK GRAFIK PLOTLY (DISAMAKAN DENGAN .panel-hdr) */
     .chart-hdr {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
         color: #ffffff;
@@ -190,11 +190,12 @@ st.markdown("""
         font-weight: 800;
         letter-spacing: 0.4px;
         text-transform: uppercase;
-        padding: 8px 14px;
+        padding: 9px 14px;
         border-radius: 9px 9px 0 0;
         border-bottom: 2.5px solid #d4af37;
         margin-top: 8px;
         line-height: 1.25;
+        display: block;
     }
 
     /* TIPS DI BAWAH LAYANAN DARURAT */
@@ -607,15 +608,18 @@ with b1:
 with b2:
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
-    if avg_utama > 0:
-        legend_html = (
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
-        )
-    else:
-        legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
+    if avg_utama > 0 and (val_now / avg_utama) >= 1.2:
+                st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
+                st_ico, st_lbl = "🔴", "PADAT"
+                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, lebih ramai dari biasanya. Sebaiknya atur waktu berangkat lebih awal."
+            elif avg_utama > 0 and (val_now / avg_utama) >= 0.85:
+                st_bg, st_bdr, st_col = "#fffbeb", "#f59e0b", "#92400e"
+                st_ico, st_lbl = "🟡", "RAMAI LANCAR"
+                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, mendekati rata-rata harian ({fmt_id(avg_utama)}). Perjalanan relatif lancar namun mulai meningkat."
+            else:
+                st_bg, st_bdr, st_col = "#f0fdf4", "#16a34a", "#166534"
+                st_ico, st_lbl = "🟢", "LANCAR"
+                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, tergolong lengang dibandingkan hari-hari biasanya. Perjalanan nyaman dan lancar."
 
     hari_ini = pd.Timestamp.now().normalize()
     _, h_hari_ini = assign_nataru_label(hari_ini)
@@ -711,7 +715,7 @@ with b2:
         plot_bgcolor="white",
         paper_bgcolor="white",
         margin=dict(l=10, r=10, t=28, b=28),
-        height=405,
+        height=335,
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=10, color="#041c54")),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickformat=",.0f", separatethousands=True, tickfont=dict(size=9.5, color="#041c54")),
         xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=0, tickfont=dict(size=9, color="#041c54")),
