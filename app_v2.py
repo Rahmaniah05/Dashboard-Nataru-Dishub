@@ -122,7 +122,7 @@ st.markdown("""
         text-transform: uppercase; padding: 6px 10px;
         border-bottom: 1.5px solid #e2e8f0; text-align: left;
     }
-    .tbl-th td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
+    .tbl-th td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
     .tbl-th tr:last-child td { border-bottom: none; }
     .tbl-th .aktif { background: #fffbeb; font-weight: 800; }
 
@@ -337,6 +337,13 @@ else:
     df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = tol_daily, tol_loc, "Gerbang", "Kendaraan", "Gerbang Tol Terpadat", tol_last
     mode_key = "tol"
 
+# ==========================================
+# FILTER: TAHUN TERKINI + 2 TAHUN KE BELAKANG (MAKS. 3 PERIODE)
+# ==========================================
+daftar_periode = sorted(df_all["Periode"].unique().tolist(), reverse=True)[:3]
+df_all = df_all[df_all["Periode"].isin(daftar_periode)].copy()
+df_loc_all = df_loc_all[df_loc_all["Periode"].isin(daftar_periode)].copy()
+
 last_str = last_dt.strftime("%d %b %Y, %H:%M WIB") if pd.notna(last_dt) else "Belum tersedia"
 logo_dishub_b64 = img_to_base64("logo dishub.jpg")
 logo_aceh_b64 = img_to_base64("logo dinas pemerintahan.jpg")
@@ -354,7 +361,6 @@ hdr_slot.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-daftar_periode = sorted(df_all["Periode"].unique().tolist(), reverse=True)
 df_plot = df_all.copy()
 p_utama = daftar_periode[0] if len(daftar_periode) > 0 else None
 p_banding = daftar_periode[1] if len(daftar_periode) > 1 else None
@@ -386,7 +392,7 @@ if p_banding:
 b1, b2, b3 = st.columns([0.92, 1.48, 1.25], gap="small")
 
 # ------------------------------------------
-# BLOK 1 (KIRI) — KPI + TAHUNAN + DARURAT + TIPS
+# BLOK 1 (KIRI) — KPI + TAHUNAN (3 PERIODE) + DARURAT + TIPS
 # ------------------------------------------
 with b1:
     if p_banding:
@@ -424,7 +430,7 @@ with b1:
     </div>
 
     <div class="panel">
-        <div class="panel-hdr">TOTAL TAHUNAN</div>
+        <div class="panel-hdr">TOTAL TAHUNAN (3 PERIODE)</div>
         <table class="tbl-th">{rows_th}</table>
     </div>
 
@@ -506,16 +512,15 @@ with b2:
     st.markdown(f'<div class="chart-hdr">PERBANDINGAN {label_judul_tren} HARIAN</div>', unsafe_allow_html=True)
 
     fig = go.Figure()
-    periode_list = sorted(df_plot["Periode"].unique(), reverse=True)
-    warna_periode = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
+    warna_periode = ["#0d6efd", "#ef4444", "#10b981"]
 
-    for i, p in enumerate(periode_list):
+    for i, p in enumerate(daftar_periode):
         sub = df_plot[df_plot["Periode"] == p].sort_values("H").copy()
         if i == 0:
             sub = sub[sub["Total"] > 0]
             width = 3.0
         else:
-            width = 1.9
+            width = 2.0
         color = warna_periode[i % len(warna_periode)]
         fig.add_trace(go.Scatter(
             x=[format_h(h) for h in sub["H"]],
@@ -523,7 +528,7 @@ with b2:
             mode="lines+markers",
             name=short_periode(p),
             line=dict(color=color, width=width, dash="solid", shape="spline"),
-            marker=dict(size=5.5 if i == 0 else 3.5),
+            marker=dict(size=5.5 if i == 0 else 4),
             hovertemplate=f"<b>%{{x}}</b><br>{p}: %{{y:,.0f}} {satuan}<extra></extra>"
         ))
 
@@ -541,7 +546,7 @@ with b2:
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 
 # ------------------------------------------
-# BLOK 3 (KANAN) — BARPLOT LEBIH BESAR TANPA TIPS
+# BLOK 3 (KANAN) — BARPLOT BESAR & LEGEND 3 PERIODE RAPI
 # ------------------------------------------
 with b3:
     st.markdown(f'<div class="chart-hdr" style="margin-top:0;">{loc_title.upper()}</div>', unsafe_allow_html=True)
@@ -561,7 +566,11 @@ with b3:
             color="Thn",
             barmode="group",
             orientation="h",
-            category_orders={"Label_Bersih": urutan_loc},
+            category_orders={
+                "Label_Bersih": urutan_loc,
+                "Thn": [short_periode(p) for p in daftar_periode],
+            },
+            color_discrete_sequence=["#0d6efd", "#ef4444", "#10b981"],
         )
         fig_bar.update_traces(hovertemplate=f"%{{x:,.0f}} {satuan}<extra>%{{fullData.name}}</extra>")
         fig_bar.update_layout(
