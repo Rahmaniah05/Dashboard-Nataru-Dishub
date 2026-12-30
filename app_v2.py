@@ -655,7 +655,67 @@ with b2:
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
         legend_html = (
-            f'<span style="display:
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
+        )
+    else:
+        legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
+
+    hari_ini = pd.Timestamp.now().normalize()
+    _, h_hari_ini = assign_nataru_label(hari_ini)
+
+    items_html = ""
+    for h in range(-7, 13):
+        tgl_num = h_to_tgl(h, short=False)
+        tgl_full = h_to_tgl(h, short=True)
+        lbl_h = format_h(h)
+        val = h_val_map.get(h)
+        is_today = (h == h_hari_ini)
+        is_sel = (h == sel_h)
+
+        if val is None:
+            chip_bg, chip_col = "#f1f5f9", "#64748b"
+            tip = f"{tgl_full} ({lbl_h}): Belum ada data"
+        elif avg_utama > 0 and (val / avg_utama) >= 1.2:
+            chip_bg, chip_col = "#fee2e2", "#991b1b"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Padat"
+        elif avg_utama > 0 and (val / avg_utama) >= 0.85:
+            chip_bg, chip_col = "#fef3c7", "#92400e"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Sedang"
+        else:
+            chip_bg, chip_col = "#dcfce7", "#166534"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Lancar"
+
+        if is_sel:
+            box_style = "border:2px solid #d4af37;background:#fffbeb;"
+        elif is_today:
+            box_style = "border:2px solid #041c54;background:#eff6ff;"
+        else:
+            box_style = "border:1px solid #f1f5f9;background:#fff;"
+
+        href = f"?tgl={h}" if not is_sel else "?"
+        items_html += (
+            f'<a href="{href}" target="_self" title="{tip}" '
+            f'style="text-decoration:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
+            f'padding:3px 1px;border-radius:6px;{box_style}">'
+            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num}</span>'
+            f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
+            f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
+            f'</a>'
+        )
+
+    st.markdown(
+        '<div class="panel" style="margin-bottom:4px;">'
+        '<div class="panel-hdr">KALENDER KEPADATAN</div>'
+        '<div class="panel-body">'
+        f'<div class="kal-legend">{legend_html}</div>'
+        f'<div class="kal-grid">{items_html}</div>'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
     # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
