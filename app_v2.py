@@ -583,32 +583,32 @@ with b1:
             '</div>'
         )
     else:
-        bottom_b1_html = """
-        <div class="panel" style="margin-bottom:0;">
-            <div class="panel-hdr">INFO & FASILITAS TOL SIBANCEH</div>
-            <div class="panel-body" style="padding:8px 9px;">
-                <div class="ct-grid-4">
-                    <div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">
-                        <div class="ct-name">Rest Area</div>
-                        <div class="ct-num" style="font-size:12px;">KM 54 (A & B)</div>
-                    </div>
-                    <div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">
-                        <div class="ct-name">Batas Kecepatan</div>
-                        <div class="ct-num" style="font-size:12px;">60–100 km/j</div>
-                    </div>
-                    <div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">
-                        <div class="ct-name">Pembayaran</div>
-                        <div class="ct-num" style="font-size:12px;">Non-Tunai (E-Toll)</div>
-                    </div>
-                    <div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">
-                        <div class="ct-name">Derek / Layanan</div>
-                        <div class="ct-num" style="font-size:12px;">14080 / 24 Jam</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        """
-
+        bottom_b1_html = (
+            '<div class="panel" style="margin-bottom:0;">'
+            '<div class="panel-hdr">INFO & FASILITAS TOL SIBANCEH</div>'
+            '<div class="panel-body" style="padding:8px 9px;">'
+            '<div class="ct-grid-4">'
+            '<div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">'
+            '<div class="ct-name">Rest Area</div>'
+            '<div class="ct-num" style="font-size:12px;">KM 54 (A & B)</div>'
+            '</div>'
+            '<div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">'
+            '<div class="ct-name">Batas Kecepatan</div>'
+            '<div class="ct-num" style="font-size:12px;">60–100 km/j</div>'
+            '</div>'
+            '<div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">'
+            '<div class="ct-name">Pembayaran</div>'
+            '<div class="ct-num" style="font-size:12px;">Non-Tunai (E-Toll)</div>'
+            '</div>'
+            '<div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">'
+            '<div class="ct-name">Derek / Layanan</div>'
+            '<div class="ct-num" style="font-size:12px;">14080 / 24 Jam</div>'
+            '</div>'
+            '</div>'
+            '</div>'
+            '</div>'
+        )
+        
     st.markdown(f"""
     <div class="panel">
         <div class="panel-hdr">RINGKASAN {p_utama}</div>
