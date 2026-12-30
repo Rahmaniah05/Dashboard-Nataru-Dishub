@@ -775,7 +775,7 @@ with b2:
         plot_bgcolor="white",
         paper_bgcolor="white",
         margin=dict(l=42, r=14, t=22, b=36),   # <--- Hapus ruang kosong kiri & bawah berlebih
-        height=272,                             # <--- Naikkan dikit dari 245 ke ~272 biar sejajar Blok 1
+        height=284,                             # <--- Naikkan dikit dari 245 ke ~272 biar sejajar Blok 1
         xaxis=dict(
             automargin=False,
             tickangle=-25,
