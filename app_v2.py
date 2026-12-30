@@ -774,12 +774,27 @@ with b2:
         hovermode="x unified",
         plot_bgcolor="white",
         paper_bgcolor="white",
-        margin=dict(l=10, r=10, t=24, b=30),
-        height=245,
-        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=10, color="#041c54")),
-        yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickformat=",.0f", separatethousands=True, tickfont=dict(size=9.5, color="#041c54")),
-        xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=-25, tickfont=dict(size=8.5, color="#041c54")),
-        hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
+        margin=dict(l=42, r=14, t=22, b=36),   # <--- Hapus ruang kosong kiri & bawah berlebih
+        height=272,                             # <--- Naikkan dikit dari 245 ke ~272 biar sejajar Blok 1
+        xaxis=dict(
+            automargin=False,
+            tickangle=-25,
+            tickfont=dict(size=9.5),
+            fixedrange=True,
+        ),
+        yaxis=dict(
+            automargin=False,
+            tickfont=dict(size=10),
+            fixedrange=True,
+        ),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="center",
+            x=0.5,
+            font=dict(size=10.5),
+        ),
     )
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
     # TIPS & PANDUAN PERJALANAN (DI BAWAH GRAFIK PERBANDINGAN)
