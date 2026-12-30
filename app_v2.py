@@ -185,7 +185,7 @@ st.markdown("""
         font-weight: 800;
         letter-spacing: 0.4px;
         text-transform: uppercase;
-        padding: 7px 14px;
+        padding: 10px 14px;        /* <--- Naikkan dari 7px ke 10px/11px */
         border-bottom: 2.5px solid #d4af37;
         border-radius: 9px 9px 0 0;
         margin-top: 8px;
