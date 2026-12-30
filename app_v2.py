@@ -722,7 +722,6 @@ with b2:
             f'</div>'
         )
 
-    st.markdown(f"""
     st.markdown(
         '<div class="panel" style="margin-bottom:4px;">'
         '<div class="panel-hdr">KALENDER KEPADATAN</div>'
