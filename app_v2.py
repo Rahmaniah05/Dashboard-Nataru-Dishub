@@ -161,11 +161,11 @@ st.markdown("""
     }
     .kal-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 
-    /* KARTU STATUS TERKINI (BAHASA UMUM, DI ATAS KALENDER) */
+    /* KARTU STATUS TERKINI (RINGKAS + JARAK KE KALENDER) */
     .status-box {
         border-radius: 9px;
-        padding: 9px 14px;
-        margin-bottom: 8px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
         border: 1px solid #e2e8f0;
         border-left: 4.5px solid #f59e0b;
         box-shadow: 0 2px 5px rgba(4, 28, 84, 0.04);
@@ -173,13 +173,8 @@ st.markdown("""
     .status-title {
         font-size: 13px;
         font-weight: 800;
-        margin: 0 0 2px 0;
-        line-height: 1.25;
-    }
-    .status-desc {
-        font-size: 10.5px;
         margin: 0;
-        line-height: 1.4;
+        line-height: 1.25;
     }
 
     /* BAR JUDUL UNTUK GRAFIK PLOTLY (DISAMAKAN DENGAN .panel-hdr) */
@@ -607,10 +602,10 @@ with b1:
     """, unsafe_allow_html=True)
 
 # ------------------------------------------
-# BLOK 2 (TENGAH) — STATUS + 1 KALENDER RAPI + GRAFIK TANGGAL
+# BLOK 2 (TENGAH) — STATUS RINGKAS + KALENDER RAPI + GRAFIK TANGGAL
 # ------------------------------------------
 with b2:
-    # STATUS TERKINI 
+    # STATUS TERKINI (RINGKAS, TANPA DESKRIPSI)
     if not df_utama.empty:
         row_terbaru = df_utama[df_utama["Total"] > 0].sort_values("H", ascending=False).head(1)
         if not row_terbaru.empty:
@@ -621,20 +616,16 @@ with b2:
             if avg_utama > 0 and (val_now / avg_utama) >= 1.2:
                 st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
                 st_ico, st_lbl = "🔴", "PADAT"
-                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, lebih ramai dari biasanya. Sebaiknya atur waktu berangkat lebih awal."
             elif avg_utama > 0 and (val_now / avg_utama) >= 0.85:
                 st_bg, st_bdr, st_col = "#fffbeb", "#f59e0b", "#92400e"
                 st_ico, st_lbl = "🟡", "RAMAI LANCAR"
-                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, mendekati rata-rata harian ({fmt_id(avg_utama)}). Perjalanan relatif lancar namun mulai meningkat."
             else:
                 st_bg, st_bdr, st_col = "#f0fdf4", "#16a34a", "#166534"
                 st_ico, st_lbl = "🟢", "LANCAR"
-                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, tergolong lengang dibandingkan hari-hari biasanya. Perjalanan nyaman dan lancar."
 
             st.markdown(
                 f'<div class="status-box" style="background:{st_bg};border-left-color:{st_bdr};">'
                 f'<div class="status-title" style="color:{st_col};">{st_ico} Status Terkini ({tgl_now} / {h_now}): {st_lbl}</div>'
-                f'<div class="status-desc" style="color:{st_col};">{st_txt}</div>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -654,9 +645,6 @@ with b2:
 
     hari_ini = pd.Timestamp.now().normalize()
     _, h_hari_ini = assign_nataru_label(hari_ini)
-    
-    sel_h_param = st.query_params.get("tgl", None)
-    sel_h = int(sel_h_param) if (sel_h_param is not None and sel_h_param.lstrip("-").isdigit()) else None
 
     items_html = ""
     for h in range(-7, 13):
@@ -665,7 +653,6 @@ with b2:
         lbl_h = format_h(h)
         val = h_val_map.get(h)
         is_today = (h == h_hari_ini)
-        is_sel = (h == sel_h)
 
         if val is None:
             chip_bg, chip_col = "#f1f5f9", "#64748b"
@@ -680,45 +667,17 @@ with b2:
             chip_bg, chip_col = "#dcfce7", "#166534"
             tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Lancar"
 
-        if is_sel:
-            box_style = "border:2px solid #d4af37;background:#fffbeb;"
-        elif is_today:
-            box_style = "border:2px solid #041c54;background:#eff6ff;"
-        else:
-            box_style = "border:1px solid #f1f5f9;background:#fff;"
-
-        href = f"?tgl={h}" if not is_sel else "?"
+        box_style = (
+            "border:2px solid #041c54;background:#eff6ff;"
+            if is_today
+            else "border:1px solid #f1f5f9;background:#fff;"
+        )
         items_html += (
-            f'<a href="{href}" target="_self" title="{tip}" '
-            f'style="text-decoration:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
+            f'<div title="{tip}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
             f'padding:3px 1px;border-radius:6px;{box_style}">'
             f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num}</span>'
             f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
             f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
-            f'</a>'
-        )
-
-    # Kotak detail muncul hanya kalau ada tanggal yang diklik
-    detail_html = ""
-    if sel_h is not None and -7 <= sel_h <= 12:
-        sel_tgl = h_to_tgl(sel_h, short=True)
-        sel_val = h_val_map.get(sel_h)
-        if sel_val is None:
-            det_txt = f"Belum ada data masuk untuk tanggal <b>{sel_tgl} ({format_h(sel_h)})</b>."
-        else:
-            if avg_utama > 0 and (sel_val / avg_utama) >= 1.2:
-                ket = "Padat"
-            elif avg_utama > 0 and (sel_val / avg_utama) >= 0.85:
-                ket = "Ramai Lancar"
-            else:
-                ket = "Lancar"
-            det_txt = f"<b>{sel_tgl} ({format_h(sel_h)})</b> — Total: <b>{fmt_id(sel_val)} {satuan.lower()}</b> • Kondisi: <b>{ket}</b>"
-        detail_html = (
-            f'<div style="margin-top:6px;background:#eff6ff;border:1px solid #bfdbfe;'
-            f'border-left:3.5px solid #041c54;border-radius:6px;padding:5px 9px;'
-            f'font-size:10px;color:#041c54;display:flex;justify-content:space-between;align-items:center;">'
-            f'<span>{det_txt}</span>'
-            f'<a href="?" target="_self" style="color:#64748b;text-decoration:none;font-weight:700;margin-left:8px;">✕</a>'
             f'</div>'
         )
 
@@ -728,12 +687,11 @@ with b2:
         '<div class="panel-body">'
         f'<div class="kal-legend">{legend_html}</div>'
         f'<div class="kal-grid">{items_html}</div>'
-        f'{detail_html}'
         '</div>'
         '</div>',
         unsafe_allow_html=True
     )
-    
+
     # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
     st.markdown(f'<div class="chart-hdr">PERBANDINGAN {label_judul_tren} HARIAN</div>', unsafe_allow_html=True)
