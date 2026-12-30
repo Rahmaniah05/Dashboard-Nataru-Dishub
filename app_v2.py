@@ -23,7 +23,7 @@ SHEET_LAUT_ID = "1lkMLuR2-dJvlwFbPm9CDBWD3qYsQ252YS-tlAaXe13g"
 SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 
 # ==========================================
-# 2. CUSTOM CSS (3-BLOK LANDSCAPE — RAPI & ZERO OVERLAP)
+# 2. CUSTOM CSS (3-BLOK LANDSCAPE — LEGA & RAPI)
 # ==========================================
 st.markdown("""
 <style>
@@ -31,18 +31,18 @@ st.markdown("""
     header[data-testid="stHeader"] { display: none; }
 
     .block-container {
-        padding: 0.45rem 0.9rem 0.35rem 0.9rem !important;
+        padding: 0.7rem 1.2rem 0.6rem 1.2rem !important;
         max-width: 100% !important;
     }
-    /* Jarak vertikal & horizontal yang aman agar tidak ada teks/box nabrak */
-    div[data-testid="stVerticalBlock"] { gap: 0.45rem !important; }
-    div[data-testid="stHorizontalBlock"] { gap: 0.6rem !important; }
+    /* Jarak antar kotak & antar kolom dilonggarkan agar tidak dempet */
+    div[data-testid="stVerticalBlock"] { gap: 0.75rem !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 1.1rem !important; }
 
     /* HEADER UTAMA */
     .header-banner {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 50%, #041c54 100%);
         color: #ffffff;
-        padding: 8px 18px;
+        padding: 10px 22px;
         border-radius: 12px;
         border-bottom: 3px solid #d4af37;
         box-shadow: 0 4px 12px rgba(4, 28, 84, 0.16);
@@ -50,23 +50,24 @@ st.markdown("""
         align-items: center;
         justify-content: space-between;
         gap: 16px;
+        margin-bottom: 4px;
     }
     .header-center { flex: 1; text-align: center; }
     .header-title {
-        font-size: 19px; font-weight: 800; color: #ffffff;
+        font-size: 20px; font-weight: 800; color: #ffffff;
         margin: 0; line-height: 1.15; letter-spacing: 0.2px;
     }
-    .header-sub { font-size: 11px; color: #dbeafe; margin: 2px 0 0 0; }
+    .header-sub { font-size: 11.5px; color: #dbeafe; margin: 3px 0 0 0; }
 
     /* KARTU KPI */
     .kpi-card {
-        background: #ffffff; padding: 8px 12px; border-radius: 10px;
+        background: #ffffff; padding: 10px 14px; border-radius: 10px;
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.05);
         border: 1px solid #e2e8f0;
         border-top: 3px solid #041c54;
     }
-    .kpi-label { font-size: 9.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-value { font-size: 20px; font-weight: 800; color: #041c54; margin: 2px 0 3px 0; }
+    .kpi-label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 21px; font-weight: 800; color: #041c54; margin: 3px 0 4px 0; }
     .kpi-badge-up { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
     .kpi-badge-down { display: inline-block; background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
     .kpi-badge-neutral { display: inline-block; background: #f1f5f9; color: #041c54; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; }
@@ -74,11 +75,11 @@ st.markdown("""
     /* TABEL RINGKAS TOTAL TAHUNAN */
     .tbl-tahun {
         width: 100%; border-collapse: collapse; background: #ffffff;
-        border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;
+        border-radius: 0 0 8px 8px; overflow: hidden; border: 1px solid #e2e8f0;
         font-size: 11.5px;
     }
     .tbl-tahun td {
-        padding: 6px 10px; border-bottom: 1px solid #f1f5f9; color: #041c54;
+        padding: 7px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54;
     }
     .tbl-tahun tr:last-child td { border-bottom: none; }
     .tbl-tahun .aktif-row { background: #fffbeb; font-weight: 800; }
@@ -86,64 +87,65 @@ st.markdown("""
     /* BAR JUDUL GRAFIK */
     .chart-box {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
-        padding: 5px 10px;
+        padding: 6px 12px;
         border-radius: 8px 8px 2px 2px;
         border-bottom: 2.5px solid #d4af37;
+        margin-top: 2px;
     }
     .chart-title {
-        font-size: 11px; font-weight: 800; color: #ffffff;
+        font-size: 11.5px; font-weight: 800; color: #ffffff;
         margin: 0; letter-spacing: 0.3px; text-transform: uppercase;
     }
 
-    /* LEGEND + KALENDER (DISATUKAN DALAM 1 KOTAK AGAR TIDAK PERNAH NABRAK) */
+    /* LEGEND + KALENDER */
     .kal-wrapper {
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 0 0 8px 8px;
-        padding: 6px 8px 8px 8px;
+        padding: 8px 10px 10px 10px;
     }
     .legend-kal-inline {
         font-size: 10.5px;
         color: #334155;
         line-height: 1.5;
-        padding-bottom: 6px;
-        margin-bottom: 6px;
+        padding-bottom: 7px;
+        margin-bottom: 7px;
         border-bottom: 1px solid #e2e8f0;
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 12px;
         align-items: center;
     }
     .kal-grid {
         display: grid;
         grid-template-columns: repeat(10, minmax(0, 1fr));
-        gap: 4px;
+        gap: 5px;
     }
 
     /* KONTAK DARURAT 2x2 */
     .contact-card {
-        background: #ffffff; border-radius: 8px; padding: 7px 4px;
+        background: #ffffff; border-radius: 8px; padding: 8px 6px;
         border: 1px solid #e2e8f0; border-top: 3px solid #d4af37;
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
         text-align: center;
     }
-    .contact-name { font-size: 9px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
-    .contact-num { font-size: 17px; font-weight: 800; color: #041c54; margin-top: 2px; }
+    .contact-name { font-size: 9.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
+    .contact-num { font-size: 18px; font-weight: 800; color: #041c54; margin-top: 2px; }
 
     /* KOTAK TIPS */
     .insight-box {
         background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
         border: 1px solid #cbd5e1; border-left: 4px solid #d4af37;
-        border-radius: 8px; padding: 8px 12px; color: #041c54;
+        border-radius: 8px; padding: 10px 14px; color: #041c54;
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.04);
     }
 
     /* PILIHAN MODA */
-    div.row-widget.stRadio > div { flex-direction: row; justify-content: center; gap: 8px; }
+    div.row-widget.stRadio > div { flex-direction: row; justify-content: center; gap: 10px; }
     div.row-widget.stRadio > div > label {
-        background: #ffffff; padding: 4px 12px; border-radius: 8px;
+        background: #ffffff; padding: 5px 14px; border-radius: 8px;
         border: 1px solid #cbd5e1; font-weight: 600; color: #041c54;
-        font-size: 11.5px;
+        font-size: 12px;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -352,9 +354,9 @@ top_loc_name = df_loc.iloc[-1][loc_col] if not df_loc.empty else "-"
 top_loc_val = df_loc.iloc[-1]["Total"] if not df_loc.empty else 0
 
 # ==========================================
-# 5. LAYOUT UTAMA 3 BLOK (LANDSCAPE 1 LAYAR PENUH)
+# 5. LAYOUT UTAMA 3 BLOK (LANDSCAPE LEGA)
 # ==========================================
-b1, b2, b3 = st.columns([0.9, 1.45, 1.25], gap="small")
+b1, b2, b3 = st.columns([0.92, 1.45, 1.25], gap="medium")
 
 # ------------------------------------------
 # BLOK 1 (KIRI): KPI + TOTAL TAHUNAN + KONTAK DARURAT
@@ -387,7 +389,7 @@ with b1:
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div class="chart-box"><div class="chart-title">TOTAL TAHUNAN</div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="chart-box" style="margin-top:6px;"><div class="chart-title">TOTAL TAHUNAN</div></div>', unsafe_allow_html=True)
     tot_tahunan = df_all.groupby("Periode")["Total"].sum().sort_index(ascending=False)
     rows_th = ""
     for i, (per, val_th) in enumerate(tot_tahunan.items()):
@@ -395,7 +397,7 @@ with b1:
         rows_th += f'<tr{cls_row}><td>{per}</td><td style="text-align:right;font-weight:800;">{fmt_id(val_th)}</td></tr>'
     st.markdown(f'<table class="tbl-tahun">{rows_th}</table>', unsafe_allow_html=True)
 
-    st.markdown('<div class="chart-box"><div class="chart-title">LAYANAN DARURAT</div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="chart-box" style="margin-top:6px;"><div class="chart-title">LAYANAN DARURAT</div></div>', unsafe_allow_html=True)
     c_r1a, c_r1b = st.columns(2)
     with c_r1a:
         st.markdown('<div class="contact-card"><div class="contact-name">Darurat</div><div class="contact-num">112</div></div>', unsafe_allow_html=True)
@@ -445,14 +447,13 @@ with b2:
         box_style = "border:2px solid #041c54;background:#eff6ff;" if is_today else "border:1px solid #f1f5f9;background:#ffffff;"
         items_html += (
             f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;'
-            f'padding:3px 1px;border-radius:6px;{box_style}">'
-            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.15;">{tgl_num:02d}</span>'
+            f'padding:4px 2px;border-radius:6px;{box_style}">'
+            f'<span style="font-size:10.5px;font-weight:800;color:#041c54;line-height:1.15;">{tgl_num:02d}</span>'
             f'<span style="font-size:8.5px;font-weight:700;background:{chip_bg};color:{chip_col};'
             f'padding:1px 5px;border-radius:999px;margin-top:2px;line-height:1.1;">{lbl_h}</span>'
             f'</div>'
         )
 
-    # Disatukan jadi 1 blok HTML supaya legend dan grid kalender tidak pernah nabrak!
     st.markdown(f"""
     <div class="chart-box"><div class="chart-title">KALENDER KEPADATAN</div></div>
     <div class="kal-wrapper">
@@ -463,7 +464,7 @@ with b2:
 
     # Grafik Perbandingan Harian
     label_judul_tren = "KENDARAAN" if "Tol" in moda else "PENUMPANG"
-    st.markdown(f'<div class="chart-box"><div class="chart-title">PERBANDINGAN {label_judul_tren} HARIAN</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="chart-box" style="margin-top:6px;"><div class="chart-title">PERBANDINGAN {label_judul_tren} HARIAN</div></div>', unsafe_allow_html=True)
 
     fig = go.Figure()
     periode_list = sorted(df_plot["Periode"].unique(), reverse=True)
@@ -491,9 +492,9 @@ with b2:
         hovermode="x unified",
         plot_bgcolor="white",
         paper_bgcolor="white",
-        margin=dict(l=8, r=8, t=28, b=26),
-        height=315,
-        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
+        margin=dict(l=10, r=10, t=30, b=28),
+        height=310,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickfont=dict(size=9.5)),
         xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=0, tickfont=dict(size=8.5)),
         hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
@@ -527,16 +528,16 @@ with b3:
             hovermode="y unified",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=8, r=8, t=26, b=18),
+            margin=dict(l=10, r=10, t=28, b=20),
             height=215,
-            legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9)),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9)),
             xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9)),
             yaxis=dict(title="", fixedrange=True, automargin=True, dtick=1, tickfont=dict(size=9.5, color="#041c54")),
             hoverlabel=dict(bgcolor="#041c54", font_size=11, font_color="white")
         )
         st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 
-    st.markdown('<div class="chart-box"><div class="chart-title">BERANGKAT VS DATANG</div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="chart-box" style="margin-top:6px;"><div class="chart-title">BERANGKAT VS DATANG</div></div>', unsafe_allow_html=True)
     if has_flow and "Berangkat" in df_all.columns and "Datang" in df_all.columns:
         df_flow = df_all.groupby("Periode", as_index=False)[["Berangkat", "Datang"]].sum().sort_values("Periode", ascending=False)
         fig_flow = go.Figure()
@@ -546,9 +547,9 @@ with b3:
             barmode="group",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=8, r=8, t=24, b=20),
+            margin=dict(l=10, r=10, t=26, b=22),
             height=165,
-            legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9)),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9)),
             xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9)),
             yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9)),
         )
@@ -565,9 +566,9 @@ with b3:
             puncak_banding_text = f" Sebelumnya ({p_banding}): <b>{pb_h}</b>."
 
     st.markdown(f"""
-    <div class="insight-box">
-        <div style="font-size:10.5px;font-weight:800;color:#041c54;margin-bottom:2px;">TIPS PERJALANAN</div>
-        <ul style="margin:0;padding-left:15px;line-height:1.35;font-size:10.5px;color:#1e293b;">
+    <div class="insight-box" style="margin-top:6px;">
+        <div style="font-size:11px;font-weight:800;color:#041c54;margin-bottom:3px;">TIPS PERJALANAN</div>
+        <ul style="margin:0;padding-left:16px;line-height:1.4;font-size:10.5px;color:#1e293b;">
             <li>Terpadat: <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>
             <li>Puncak: <b>{puncak_h}</b>.{puncak_banding_text}</li>
         </ul>
