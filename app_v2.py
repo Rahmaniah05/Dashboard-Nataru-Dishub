@@ -127,14 +127,14 @@ st.markdown("""
     .tbl-th tr:last-child td { border-bottom: none; }
     .tbl-th .aktif { background: #fffbeb; font-weight: 800; }
 
-    /* KONTAK 1 BARIS x 4 KOLOM */
-    .ct-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    /* KONTAK 2 BARIS x 2 KOLOM */
+    .ct-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .ct-box {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         border-top: 2.5px solid #d4af37;
         border-radius: 6px;
-        padding: 6px 2px;
+        padding: 9px 4px;
         text-align: center;
     }
     .ct-name { font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase; }
@@ -214,7 +214,9 @@ st.markdown("""
         font-size: 10.5px;
         color: #1e293b;
         line-height: 1.45;
-        margin-top: 6px;
+        margin-top: -12px;
+        position: relative;
+        z-index: 2;
     }
     .tips-box ul { margin: 4px 0 0 0; padding-left: 16px; }
     .tips-box li { margin-bottom: 3px; }
@@ -229,9 +231,6 @@ def img_to_base64(path):
     return ""
 
 def short_periode(p):
-    parts = str(p).split("/")
-    if len(parts) == 2 and len(parts[0]) == 4 and len(parts[1]) == 4:
-        return f"{parts[0][2:]}/{parts[1][2:]}"
     return str(p)
 
 # ==========================================
