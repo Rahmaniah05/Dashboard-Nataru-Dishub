@@ -605,92 +605,57 @@ with b1:
 # BLOK 2 (TENGAH) — STATUS RINGKAS + KALENDER RAPI + GRAFIK TANGGAL
 # ------------------------------------------
 with b2:
-    # STATUS TERKINI (RINGKAS, TANPA DESKRIPSI)
-    if not df_utama.empty:
+    # BACA TANGGAL YANG SEDANG DIKLIK (DARI QUERY PARAM)
+    sel_h_param = st.query_params.get("tgl", None)
+    sel_h = int(sel_h_param) if (sel_h_param is not None and sel_h_param.lstrip("-").isdigit()) else None
+
+    # TENTUKAN HARI YANG DITAMPILKAN DI KARTU STATUS TERKINI
+    if sel_h is not None and -7 <= sel_h <= 12:
+        h_int_show = sel_h
+        is_filtered = True
+    elif not df_utama.empty:
         row_terbaru = df_utama[df_utama["Total"] > 0].sort_values("H", ascending=False).head(1)
-        if not row_terbaru.empty:
-            h_int_now = int(row_terbaru["H"].values[0])
-            h_now = format_h(h_int_now)
-            tgl_now = h_to_tgl(h_int_now)
-            val_now = row_terbaru["Total"].values[0]
-            if avg_utama > 0 and (val_now / avg_utama) >= 1.2:
-                st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
-                st_ico, st_lbl = "🔴", "PADAT"
-            elif avg_utama > 0 and (val_now / avg_utama) >= 0.85:
-                st_bg, st_bdr, st_col = "#fffbeb", "#f59e0b", "#92400e"
-                st_ico, st_lbl = "🟡", "RAMAI LANCAR"
-            else:
-                st_bg, st_bdr, st_col = "#f0fdf4", "#16a34a", "#166534"
-                st_ico, st_lbl = "🟢", "LANCAR"
+        h_int_show = int(row_terbaru["H"].values[0]) if not row_terbaru.empty else None
+        is_filtered = False
+    else:
+        h_int_show = None
+        is_filtered = False
 
-            st.markdown(
-                f'<div class="status-box" style="background:{st_bg};border-left-color:{st_bdr};">'
-                f'<div class="status-title" style="color:{st_col};">{st_ico} Status Terkini ({tgl_now} / {h_now}): {st_lbl}</div>'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
+    # STATUS TERKINI (RINGKAS — IKUT BERUBAH SAAT TANGGAL DIKLIK)
+    if h_int_show is not None:
+        h_show = format_h(h_int_show)
+        tgl_show = h_to_tgl(h_int_show)
+        val_show = h_val_map.get(h_int_show)
+        if val_show is None:
+            st_bg, st_bdr, st_col = "#f1f5f9", "#64748b", "#334155"
+            st_ico, st_lbl = "⚪", "BELUM ADA DATA"
+        elif avg_utama > 0 and (val_show / avg_utama) >= 1.2:
+            st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
+            st_ico, st_lbl = "🔴", f"PADAT ({fmt_id(val_show)} {satuan.lower()})"
+        elif avg_utama > 0 and (val_show / avg_utama) >= 0.85:
+            st_bg, st_bdr, st_col = "#fffbeb", "#f59e0b", "#92400e"
+            st_ico, st_lbl = "🟡", f"RAMAI LANCAR ({fmt_id(val_show)} {satuan.lower()})"
+        else:
+            st_bg, st_bdr, st_col = "#f0fdf4", "#16a34a", "#166534"
+            st_ico, st_lbl = "🟢", f"LANCAR ({fmt_id(val_show)} {satuan.lower()})"
 
-    # KALENDER KEPADATAN (HTML/CSS RAPI + TOOLTIP HOVER)
+        reset_link = '<a href="?" target="_self" style="color:#64748b;text-decoration:none;font-size:11px;font-weight:700;">✕ Reset</a>' if is_filtered else ""
+        label_hdr = "Status Tanggal" if is_filtered else "Status Terkini"
+
+        st.markdown(
+            f'<div class="status-box" style="background:{st_bg};border-left-color:{st_bdr};display:flex;justify-content:space-between;align-items:center;">'
+            f'<div class="status-title" style="color:{st_col};">{st_ico} {label_hdr} ({tgl_show} / {h_show}): {st_lbl}</div>'
+            f'{reset_link}'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    # KALENDER KEPADATAN (HTML/CSS RAPI + BISA DIKLIK)
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
         legend_html = (
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
-        )
-    else:
-        legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
-
-    hari_ini = pd.Timestamp.now().normalize()
-    _, h_hari_ini = assign_nataru_label(hari_ini)
-
-    items_html = ""
-    for h in range(-7, 13):
-        tgl_num = h_to_tgl(h, short=False)
-        tgl_full = h_to_tgl(h, short=True)
-        lbl_h = format_h(h)
-        val = h_val_map.get(h)
-        is_today = (h == h_hari_ini)
-
-        if val is None:
-            chip_bg, chip_col = "#f1f5f9", "#64748b"
-            tip = f"{tgl_full} ({lbl_h}): Belum ada data"
-        elif avg_utama > 0 and (val / avg_utama) >= 1.2:
-            chip_bg, chip_col = "#fee2e2", "#991b1b"
-            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Padat"
-        elif avg_utama > 0 and (val / avg_utama) >= 0.85:
-            chip_bg, chip_col = "#fef3c7", "#92400e"
-            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Sedang"
-        else:
-            chip_bg, chip_col = "#dcfce7", "#166534"
-            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Lancar"
-
-        box_style = (
-            "border:2px solid #041c54;background:#eff6ff;"
-            if is_today
-            else "border:1px solid #f1f5f9;background:#fff;"
-        )
-        items_html += (
-            f'<div title="{tip}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
-            f'padding:3px 1px;border-radius:6px;{box_style}">'
-            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num}</span>'
-            f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
-            f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
-            f'</div>'
-        )
-
-    st.markdown(
-        '<div class="panel" style="margin-bottom:4px;">'
-        '<div class="panel-hdr">KALENDER KEPADATAN</div>'
-        '<div class="panel-body">'
-        f'<div class="kal-legend">{legend_html}</div>'
-        f'<div class="kal-grid">{items_html}</div>'
-        '</div>'
-        '</div>',
-        unsafe_allow_html=True
-    )
+            f'<span style="display:
 
     # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
