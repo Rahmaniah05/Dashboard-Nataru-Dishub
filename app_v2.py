@@ -508,25 +508,25 @@ with b1:
                 f'<div class="wx-meta">Gel. {w["gel"]}<br>Angin {w["angin"]} • {w["suhu"]}</div>'
                 f'</div>'
             )
-        cuaca_html = f"""
-        <div class="panel">
-            <div class="panel-hdr">KONDISI CUACA PERAIRAN</div>
-            <div class="panel-body" style="padding:7px 8px;">
-                <div class="wx-grid">{wx_cards}</div>
-            </div>
-        </div>
-        """
-        tips_items = f"""
-            <li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>
-            <li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>
-        """
+        cuaca_html = (
+            '<div class="panel">'
+            '<div class="panel-hdr">KONDISI CUACA PERAIRAN</div>'
+            '<div class="panel-body" style="padding:7px 8px;">'
+            f'<div class="wx-grid">{wx_cards}</div>'
+            '</div>'
+            '</div>'
+        )
+        tips_items = (
+            f'<li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>'
+            f'<li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>'
+        )
     else:
-        tips_items = f"""
-            <li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> dengan total <b>{fmt_id(top_loc_val)} {satuan.lower()}</b>.</li>
-            <li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>
-            <li>Disarankan berangkat lebih awal di luar jam/hari puncak serta pastikan kondisi kendaraan dan jadwal keberangkatan sebelum menuju lokasi.</li>
-            <li>Pantau informasi cuaca dan lalu lintas terbaru melalui kanal resmi Dishub Aceh atau hubungi layanan darurat jika diperlukan.</li>
-        """
+        tips_items = (
+            f'<li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> dengan total <b>{fmt_id(top_loc_val)} {satuan.lower()}</b>.</li>'
+            f'<li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>'
+            '<li>Disarankan berangkat lebih awal di luar jam/hari puncak serta pastikan kondisi kendaraan dan jadwal keberangkatan sebelum menuju lokasi.</li>'
+            '<li>Pantau informasi cuaca dan lalu lintas terbaru melalui kanal resmi Dishub Aceh atau hubungi layanan darurat jika diperlukan.</li>'
+        )
 
     st.markdown(f"""
     <div class="panel">
