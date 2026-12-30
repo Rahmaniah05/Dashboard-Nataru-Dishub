@@ -31,12 +31,13 @@ st.markdown("""
 
     /* COMPACT LANDSCAPE MODE (1 LAYAR PENUH) */
     .block-container {
-        padding-top: 0.7rem !important;
+        padding-top: 3.2rem !important;   /* Diperbesar biar header tidak terpotong */
         padding-bottom: 0.7rem !important;
         padding-left: 1.4rem !important;
         padding-right: 1.4rem !important;
         max-width: 100% !important;
     }
+    header[data-testid="stHeader"] { display: none; }
 
     /* HEADER UTAMA */
     .header-banner {
@@ -560,33 +561,37 @@ with blok_kanan:
         st.info(f"Total kendaraan tertinggi pada periode {p_utama} terjadi di **{top_loc_name}** ({fmt_id(top_loc_val)} {satuan}).")
 
 # ==========================================
-# 6. BAWAH: LAYANAN INFORMASI -> TIPS PERJALANAN
+# 6. BAWAH: LAYANAN INFORMASI (KIRI) & TIPS PERJALANAN (KANAN)
 # ==========================================
-st.markdown('<div class="chart-box" style="margin-top:8px;"><div class="chart-title">LAYANAN DARURAT & INFORMASI PERJALANAN</div></div>', unsafe_allow_html=True)
-ct1, ct2, ct3, ct4 = st.columns(4)
-with ct1:
-    st.markdown('<div class="contact-card"><div class="contact-name">Panggilan Darurat</div><div class="contact-num">112</div></div>', unsafe_allow_html=True)
-with ct2:
-    st.markdown('<div class="contact-card"><div class="contact-name">Kepolisian (NTMC)</div><div class="contact-num">110</div></div>', unsafe_allow_html=True)
-with ct3:
-    st.markdown('<div class="contact-card"><div class="contact-name">Basarnas</div><div class="contact-num">115</div></div>', unsafe_allow_html=True)
-with ct4:
-    st.markdown('<div class="contact-card"><div class="contact-name">Info Tol Jasa Marga</div><div class="contact-num">14080</div></div>', unsafe_allow_html=True)
+bawah_kiri, bawah_kanan = st.columns([1.1, 1], gap="medium")
 
-puncak_banding_text = ""
-if p_banding:
-    df_b = df_plot[df_plot["Periode"] == p_banding]
-    if not df_b.empty:
-        pb_row = df_b.sort_values("Total", ascending=False).head(1)
-        pb_h = format_h(int(pb_row["H"].values[0]))
-        puncak_banding_text = f" Sebagai acuan, pada Nataru sebelumnya ({p_banding}), puncak kepadatan terjadi pada <b>{pb_h}</b>."
+with bawah_kiri:
+    st.markdown('<div class="chart-box" style="margin-top:8px;"><div class="chart-title">LAYANAN DARURAT & INFORMASI PERJALANAN</div></div>', unsafe_allow_html=True)
+    ct1, ct2, ct3, ct4 = st.columns(4)
+    with ct1:
+        st.markdown('<div class="contact-card"><div class="contact-name">Darurat</div><div class="contact-num">112</div></div>', unsafe_allow_html=True)
+    with ct2:
+        st.markdown('<div class="contact-card"><div class="contact-name">Polisi</div><div class="contact-num">110</div></div>', unsafe_allow_html=True)
+    with ct3:
+        st.markdown('<div class="contact-card"><div class="contact-name">Basarnas</div><div class="contact-num">115</div></div>', unsafe_allow_html=True)
+    with ct4:
+        st.markdown('<div class="contact-card"><div class="contact-name">Info Tol</div><div class="contact-num">14080</div></div>', unsafe_allow_html=True)
 
-st.markdown(f"""
-<div class="insight-box">
-    <div style="font-size:13.5px;font-weight:800;color:#041c54;margin-bottom:4px;">Tips Perjalanan</div>
-    <ul style="margin:0;padding-left:18px;line-height:1.45;font-size:12.5px;color:#1e293b;">
-        <li>Titik paling ramai pada periode <b>{p_utama}</b> adalah <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>
-        <li>Puncak pergerakan tertinggi sejauh ini terjadi pada <b>{puncak_h}</b>.{puncak_banding_text} Untuk perjalanan lebih nyaman, pertimbangkan berangkat di luar hari puncak.</li>
-    </ul>
-</div>
-""", unsafe_allow_html=True)
+with bawah_kanan:
+    puncak_banding_text = ""
+    if p_banding:
+        df_b = df_plot[df_plot["Periode"] == p_banding]
+        if not df_b.empty:
+            pb_row = df_b.sort_values("Total", ascending=False).head(1)
+            pb_h = format_h(int(pb_row["H"].values[0]))
+            puncak_banding_text = f" Pada Nataru sebelumnya ({p_banding}), puncak terjadi di <b>{pb_h}</b>."
+
+    st.markdown(f"""
+    <div class="insight-box" style="margin-top:8px; height:calc(100% - 8px);">
+        <div style="font-size:13px;font-weight:800;color:#041c54;margin-bottom:4px;">TIPS PERJALANAN</div>
+        <ul style="margin:0;padding-left:18px;line-height:1.45;font-size:12px;color:#1e293b;">
+            <li>Titik terpadat periode <b>{p_utama}</b>: <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>
+            <li>Puncak tertinggi terjadi pada <b>{puncak_h}</b>.{puncak_banding_text} Pertimbangkan berangkat di luar hari puncak.</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
