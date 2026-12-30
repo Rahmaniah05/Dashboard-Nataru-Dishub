@@ -147,15 +147,15 @@ st.markdown("""
         border: 1px solid #e2e8f0;
         border-top: 3px solid #041c54;
         border-radius: 8px;
-        padding: 18px 6px;
+        padding: 10px 6px;            /* <--- Turunkan dari 18px ke 10px */
         display: flex;
         flex-direction: column;
         justify-content: center;
-        min-height: 155px;
+        min-height: 122px;            /* <--- Turunkan dari 155px ke 122px */
     }
-    .wx-day { font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
-    .wx-cond { font-size: 12px; font-weight: 800; color: #041c54; margin: 4px 0 8px 0; }
-    .wx-meta { font-size: 9.5px; color: #475569; line-height: 1.5; }
+    .wx-day { font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }
+    .wx-cond { font-size: 12px; font-weight: 800; color: #041c54; margin: 2px 0 6px 0; }
+    .wx-meta { font-size: 9.5px; color: #475569; line-height: 1.35; }
 
     /* TABEL BERANGKAT & DATANG (LEGA KE BAWAH) */
     .tbl-bd td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; font-size: 11px; }
@@ -542,7 +542,7 @@ with b1:
                 f'<div class="wx-card">'
                 f'<div class="wx-day">{w["hari"]}</div>'
                 f'<div class="wx-cond">{w["kondisi"]}</div>'
-                f'<div class="wx-meta">Gelombang<br><b>{w["gel"]}</b><br><br>Angin<br><b>{w["angin"]}</b> • <b>{w["suhu"]}</b></div>'
+                f'<div class="wx-meta">Gelombang<br><b>{w["gel"]}</b><br>Angin<br><b>{w["angin"]}</b> • <b>{w["suhu"]}</b></div>'
                 f'</div>'
             )
         bottom_b1_html = (
