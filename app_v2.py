@@ -703,6 +703,8 @@ with b2:
                     use_container_width=True,
                     type="primary" if is_selected else "secondary",
                 ):
+                    st.session_state["selected_h"] = None if is_selected else h
+                    st.rerun()
 
     # Tampilkan detail tanggal yang sedang diklik
     sel_h = st.session_state.get("selected_h")
