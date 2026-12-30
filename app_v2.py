@@ -210,11 +210,11 @@ st.markdown("""
         border: 1px solid #cbd5e1;
         border-left: 4.5px solid #d4af37;
         border-radius: 9px;
-        padding: 10px 14px;
+        padding: 8px 14px;
         font-size: 10.5px;
         color: #1e293b;
         line-height: 1.45;
-        margin-top: 8px;
+        margin-top: 4px;
         position: relative;
         z-index: 2;
     }
@@ -775,7 +775,7 @@ with b2:
         plot_bgcolor="white",
         paper_bgcolor="white",
         margin=dict(l=10, r=10, t=24, b=30),
-        height=300,
+        height=245,
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=10, color="#041c54")),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickformat=",.0f", separatethousands=True, tickfont=dict(size=9.5, color="#041c54")),
         xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=-25, tickfont=dict(size=8.5, color="#041c54")),
