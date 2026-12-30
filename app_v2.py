@@ -177,13 +177,17 @@ st.markdown("""
         border: 1px solid #cbd5e1;
         border-left: 4px solid #d4af37;
         border-radius: 9px;
-        padding: 10px 12px;
+        padding: 14px 14px;
         font-size: 10.5px;
         color: #1e293b;
-        line-height: 1.48;
+        line-height: 1.55;
+        min-height: 215px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
-    .tips-box ul { margin: 5px 0 0 0; padding-left: 16px; }
-    .tips-box li { margin-bottom: 3px; }
+    .tips-box ul { margin: 6px 0 0 0; padding-left: 16px; }
+    .tips-box li { margin-bottom: 5px; }
     .tips-box li:last-child { margin-bottom: 0; }
 </style>
 """, unsafe_allow_html=True)
