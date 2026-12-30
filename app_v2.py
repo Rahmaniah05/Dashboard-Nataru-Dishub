@@ -158,7 +158,7 @@ st.markdown("""
     .wx-meta { font-size: 9.5px; color: #475569; line-height: 1.5; }
 
     /* TABEL BERANGKAT & DATANG (LEGA KE BAWAH) */
-    .tbl-bd td { padding: 14px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; font-size: 11.5px; }
+    .tbl-bd td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; font-size: 11px; }
     .tbl-bd tr:last-child td { border-bottom: none; }
 
     /* KALENDER */
@@ -214,7 +214,7 @@ st.markdown("""
         font-size: 10.5px;
         color: #1e293b;
         line-height: 1.45;
-        margin-top: -12px;
+        margin-top: 8px;
         position: relative;
         z-index: 2;
     }
