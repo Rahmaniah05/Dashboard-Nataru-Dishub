@@ -608,18 +608,15 @@ with b1:
 with b2:
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
-    if avg_utama > 0 and (val_now / avg_utama) >= 1.2:
-                st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
-                st_ico, st_lbl = "🔴", "PADAT"
-                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, lebih ramai dari biasanya. Sebaiknya atur waktu berangkat lebih awal."
-            elif avg_utama > 0 and (val_now / avg_utama) >= 0.85:
-                st_bg, st_bdr, st_col = "#fffbeb", "#f59e0b", "#92400e"
-                st_ico, st_lbl = "🟡", "RAMAI LANCAR"
-                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, mendekati rata-rata harian ({fmt_id(avg_utama)}). Perjalanan relatif lancar namun mulai meningkat."
-            else:
-                st_bg, st_bdr, st_col = "#f0fdf4", "#16a34a", "#166534"
-                st_ico, st_lbl = "🟢", "LANCAR"
-                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, tergolong lengang dibandingkan hari-hari biasanya. Perjalanan nyaman dan lancar."
+    if avg_utama > 0:
+        legend_html = (
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
+        )
+    else:
+        legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
 
     hari_ini = pd.Timestamp.now().normalize()
     _, h_hari_ini = assign_nataru_label(hari_ini)
@@ -659,15 +656,15 @@ with b2:
             if avg_utama > 0 and (val_now / avg_utama) >= 1.2:
                 st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
                 st_ico, st_lbl = "🔴", "PADAT"
-                st_txt = f"Arus {h_now} tercatat <b>{fmt_id(val_now)} {satuan.lower()}</b>, lebih ramai dari biasanya. Sebaiknya atur waktu berangkat lebih awal."
+                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, lebih ramai dari biasanya. Sebaiknya atur waktu berangkat lebih awal."
             elif avg_utama > 0 and (val_now / avg_utama) >= 0.85:
                 st_bg, st_bdr, st_col = "#fffbeb", "#f59e0b", "#92400e"
                 st_ico, st_lbl = "🟡", "RAMAI LANCAR"
-                st_txt = f"Arus {h_now} tercatat <b>{fmt_id(val_now)} {satuan.lower()}</b>, mendekati rata-rata harian ({fmt_id(avg_utama)}). Perjalanan relatif lancar namun mulai meningkat."
+                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, mendekati rata-rata harian ({fmt_id(avg_utama)}). Perjalanan relatif lancar namun mulai meningkat."
             else:
                 st_bg, st_bdr, st_col = "#f0fdf4", "#16a34a", "#166534"
                 st_ico, st_lbl = "🟢", "LANCAR"
-                st_txt = f"Arus {h_now} tercatat <b>{fmt_id(val_now)} {satuan.lower()}</b>, tergolong lengang dibandingkan hari-hari biasanya. Perjalanan nyaman dan lancar."
+                st_txt = f"<b>{fmt_id(val_now)} {satuan.lower()}</b>, tergolong lengang dibandingkan hari-hari biasanya. Perjalanan nyaman dan lancar."
 
             st.markdown(
                 f'<div class="status-box" style="background:{st_bg};border-left-color:{st_bdr};">'
@@ -676,15 +673,6 @@ with b2:
                 f'</div>',
                 unsafe_allow_html=True,
             )
-    st.markdown(f"""
-    <div class="panel" style="margin-bottom:4px;">
-        <div class="panel-hdr">KALENDER KEPADATAN</div>
-        <div class="panel-body">
-            <div class="kal-legend">{legend_html}</div>
-            <div class="kal-grid">{items_html}</div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
 
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
     st.markdown(f'<div class="chart-hdr">PERBANDINGAN {label_judul_tren} HARIAN</div>', unsafe_allow_html=True)
