@@ -603,55 +603,21 @@ with b1:
     """, unsafe_allow_html=True)
 
 # ------------------------------------------
-# BLOK 2 (TENGAH)
+# BLOK 2 (TENGAH) — STATUS + KALENDER KLIK + GRAFIK TANGGAL
 # ------------------------------------------
 with b2:
-    batas_bawah = avg_utama * 0.85
-    batas_atas = avg_utama * 1.2
-    if avg_utama > 0:
-        legend_html = (
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span>'
-            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
-        )
-    else:
-        legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
-
-    hari_ini = pd.Timestamp.now().normalize()
-    _, h_hari_ini = assign_nataru_label(hari_ini)
-
-    items_html = ""
-    for h in range(-7, 13):
-        tgl_num = (25 + h) if (25 + h) <= 31 else (25 + h - 31)
-        lbl_h = format_h(h)
-        val = h_val_map.get(h)
-        is_today = (h == h_hari_ini)
-
-        if val is None:
-            chip_bg, chip_col = "#f1f5f9", "#64748b"
-        elif avg_utama > 0 and (val / avg_utama) >= 1.2:
-            chip_bg, chip_col = "#fee2e2", "#991b1b"
-        elif avg_utama > 0 and (val / avg_utama) >= 0.85:
-            chip_bg, chip_col = "#fef3c7", "#92400e"
-        else:
-            chip_bg, chip_col = "#dcfce7", "#166534"
-
-        box_style = "border:2px solid #041c54;background:#eff6ff;" if is_today else "border:1px solid #f1f5f9;background:#fff;"
-        items_html += (
-            f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;'
-            f'padding:3px 1px;border-radius:6px;{box_style}">'
-            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num:02d}</span>'
-            f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
-            f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
-            f'</div>'
-        )
+    def h_to_tgl(h, short=True):
+        dt = pd.Timestamp(2025, 12, 25) + pd.Timedelta(days=int(h))
+        bln = "Des" if dt.month == 12 else "Jan"
+        return f"{dt.day:02d} {bln}" if short else f"{dt.day:02d}"
 
     # STATUS TERKINI (BAHASA MUDAH DIPAHAMI MASYARAKAT)
     if not df_utama.empty:
         row_terbaru = df_utama[df_utama["Total"] > 0].sort_values("H", ascending=False).head(1)
         if not row_terbaru.empty:
-            h_now = format_h(int(row_terbaru["H"].values[0]))
+            h_int_now = int(row_terbaru["H"].values[0])
+            h_now = format_h(h_int_now)
+            tgl_now = h_to_tgl(h_int_now)
             val_now = row_terbaru["Total"].values[0]
             if avg_utama > 0 and (val_now / avg_utama) >= 1.2:
                 st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
@@ -668,12 +634,86 @@ with b2:
 
             st.markdown(
                 f'<div class="status-box" style="background:{st_bg};border-left-color:{st_bdr};">'
-                f'<div class="status-title" style="color:{st_col};">{st_ico} Status Terkini ({h_now}): {st_lbl}</div>'
+                f'<div class="status-title" style="color:{st_col};">{st_ico} Status Terkini ({tgl_now} / {h_now}): {st_lbl}</div>'
                 f'<div class="status-desc" style="color:{st_col};">{st_txt}</div>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
 
+    # KALENDER KEPADATAN (BISA DIKLIK)
+    batas_bawah = avg_utama * 0.85
+    batas_atas = avg_utama * 1.2
+    if avg_utama > 0:
+        legend_html = (
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt;{fmt_id(batas_bawah)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt;{fmt_id(batas_atas)})</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
+        )
+    else:
+        legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
+
+    if "selected_h" not in st.session_state:
+        st.session_state["selected_h"] = None
+
+    st.markdown(f"""
+    <div class="panel" style="margin-bottom:4px;">
+        <div class="panel-hdr">KALENDER KEPADATAN (KLIK TANGGAL UNTUK DETAIL)</div>
+        <div class="panel-body" style="padding:6px 10px 4px 10px;">
+            <div class="kal-legend" style="margin-bottom:2px;border-bottom:none;padding-bottom:2px;">{legend_html}</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Grid tombol kalender 2 baris x 10 hari (H-7 s.d. H+12)
+    for row_start in (-7, 3):
+        cols_kal = st.columns(10, gap="small")
+        for idx, h in enumerate(range(row_start, row_start + 10)):
+            tgl_num = h_to_tgl(h, short=False)
+            lbl_h = format_h(h)
+            val = h_val_map.get(h)
+            if val is None:
+                dot = "⚪"
+            elif avg_utama > 0 and (val / avg_utama) >= 1.2:
+                dot = "🔴"
+            elif avg_utama > 0 and (val / avg_utama) >= 0.85:
+                dot = "🟡"
+            else:
+                dot = "🟢"
+            with cols_kal[idx]:
+                is_selected = (st.session_state["selected_h"] == h)
+                if st.button(
+                    f"{tgl_num}\n{dot} {lbl_h}",
+                    key=f"kal_{mode_key}_{h}",
+                    use_container_width=True,
+                    type="primary" if is_selected else "secondary",
+                ):
+                    st.session_state["selected_h"] = None if is_selected else h
+                    st.rerun()
+
+    # Tampilkan detail tanggal yang sedang diklik
+    sel_h = st.session_state.get("selected_h")
+    if sel_h is not None:
+        sel_tgl = h_to_tgl(sel_h)
+        sel_val = h_val_map.get(sel_h)
+        if sel_val is None:
+            det_txt = f"Belum ada data masuk untuk tanggal <b>{sel_tgl} ({format_h(sel_h)})</b>."
+        else:
+            if avg_utama > 0 and (sel_val / avg_utama) >= 1.2:
+                ket = "Padat"
+            elif avg_utama > 0 and (sel_val / avg_utama) >= 0.85:
+                ket = "Ramai Lancar"
+            else:
+                ket = "Lancar"
+            det_txt = f"<b>{sel_tgl} ({format_h(sel_h)})</b> — Total: <b>{fmt_id(sel_val)} {satuan.lower()}</b> • Kondisi: <b>{ket}</b>"
+        st.markdown(
+            f'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #041c54;'
+            f'border-radius:7px;padding:6px 10px;font-size:10.5px;color:#041c54;margin-top:2px;">'
+            f'{det_txt}</div>',
+            unsafe_allow_html=True,
+        )
+
+    # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
     st.markdown(f'<div class="chart-hdr">PERBANDINGAN {label_judul_tren} HARIAN</div>', unsafe_allow_html=True)
 
@@ -689,7 +729,7 @@ with b2:
             width = 2.0
         color = warna_periode[i % len(warna_periode)]
         fig.add_trace(go.Scatter(
-            x=[format_h(h) for h in sub["H"]],
+            x=[h_to_tgl(h) for h in sub["H"]],
             y=sub["Total"],
             mode="lines+markers",
             name=short_periode(p),
@@ -702,11 +742,11 @@ with b2:
         hovermode="x unified",
         plot_bgcolor="white",
         paper_bgcolor="white",
-        margin=dict(l=10, r=10, t=28, b=28),
-        height=335,
+        margin=dict(l=10, r=10, t=24, b=28),
+        height=300,
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=10, color="#041c54")),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickformat=",.0f", separatethousands=True, tickfont=dict(size=9.5, color="#041c54")),
-        xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=0, tickfont=dict(size=9, color="#041c54")),
+        xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=-25, tickfont=dict(size=8.5, color="#041c54")),
         hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
     )
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
