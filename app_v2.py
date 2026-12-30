@@ -583,18 +583,6 @@ with b1:
             '</div>'
         )
     else:
-        df_gt_b1 = tol_loc[tol_loc["Periode"] == p_utama].sort_values("Total", ascending=False).head(4) if p_utama else pd.DataFrame()
-        rows_g1 = ""
-        for _, row in df_gt_b1.iterrows():
-            nama_g = re.sub(r'^(Gerbang\s+Tol|Gerbang)\s+', '', str(row["Gerbang"]), flags=re.IGNORECASE).strip()
-            rows_g1 += f'<tr><td>{nama_g}</td><td style="text-align:right;font-weight:800;">{fmt_id(row["Total"])}</td></tr>'
-        bottom_b1_html = (
-            '<div class="panel" style="margin-bottom:0;">'
-            f'<div class="panel-hdr">GERBANG TOL TERPADAT ({short_periode(p_utama)})</div>'
-            f'<table class="tbl-th tbl-bd"><tbody>{rows_g1}</tbody></table>'
-            '</div>'
-        )
-    else:
         bottom_b1_html = """
         <div class="panel" style="margin-bottom:0;">
             <div class="panel-hdr">INFO & FASILITAS TOL SIBANCEH</div>
@@ -620,6 +608,45 @@ with b1:
             </div>
         </div>
         """
+
+    st.markdown(f"""
+    <div class="panel">
+        <div class="panel-hdr">RINGKASAN {p_utama}</div>
+        <div class="panel-body">
+            <div class="kpi-row">
+                <div class="kpi-mini">
+                    <div class="kpi-lbl">Total {satuan}</div>
+                    <div class="kpi-val">{fmt_id(tot_utama)}</div>
+                    {badge_html}
+                </div>
+                <div class="kpi-mini">
+                    <div class="kpi-lbl">Rata2/Hari • {puncak_h}</div>
+                    <div class="kpi-val">{fmt_id(avg_utama)}</div>
+                    <span class="bdg-nt">Puncak {fmt_id(puncak_val)}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-hdr">TOTAL TAHUNAN (3 PERIODE)</div>
+        <table class="tbl-th">{rows_th}</table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-hdr">LAYANAN DARURAT & INFO</div>
+        <div class="panel-body" style="padding:7px 8px;">
+            <div class="ct-grid-4">
+                <div class="ct-box"><div class="ct-name">Darurat</div><div class="ct-num">112</div></div>
+                <div class="ct-box"><div class="ct-name">Polisi</div><div class="ct-num">110</div></div>
+                <div class="ct-box"><div class="ct-name">Basarnas</div><div class="ct-num">115</div></div>
+                <div class="ct-box"><div class="ct-name">Info Tol</div><div class="ct-num">14080</div></div>
+            </div>
+        </div>
+    </div>
+
+    {bottom_b1_html}
+    """, unsafe_allow_html=True)
 
 # ------------------------------------------
 # BLOK 2 (TENGAH) — STATUS RINGKAS + KALENDER RAPI + GRAFIK TANGGAL
