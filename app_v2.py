@@ -161,14 +161,40 @@ st.markdown("""
     }
     .kal-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 
-    /* BAR JUDUL UNTUK GRAFIK PLOTLY */
+    /* KARTU STATUS TERKINI (BAHASA UMUM, DI ATAS KALENDER) */
+    .status-box {
+        border-radius: 9px;
+        padding: 9px 14px;
+        margin-bottom: 8px;
+        border: 1px solid #e2e8f0;
+        border-left: 4.5px solid #f59e0b;
+        box-shadow: 0 2px 5px rgba(4, 28, 84, 0.04);
+    }
+    .status-title {
+        font-size: 13px;
+        font-weight: 800;
+        margin: 0 0 2px 0;
+        line-height: 1.25;
+    }
+    .status-desc {
+        font-size: 10.5px;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    /* BAR JUDUL UNTUK GRAFIK PLOTLY (DISAMAKAN DENGAN .panel-hdr, TIDAK GEPENG) */
     .chart-hdr {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
-        color: #ffffff; font-size: 11px; font-weight: 800;
-        letter-spacing: 0.4px; text-transform: uppercase;
-        padding: 7px 14px; border-radius: 9px 9px 0 0;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        padding: 8px 14px;
+        border-radius: 9px 9px 0 0;
         border-bottom: 2.5px solid #d4af37;
         margin-top: 8px;
+        line-height: 1.25;
     }
 
     /* TIPS DI BAWAH LAYANAN DARURAT */
@@ -620,6 +646,32 @@ with b2:
             f'</div>'
         )
 
+    # STATUS TERKINI (BAHASA MUDAH DIPAHAMI MASYARAKAT)
+    if not df_utama.empty:
+        row_terbaru = df_utama[df_utama["Total"] > 0].sort_values("H", ascending=False).head(1)
+        if not row_terbaru.empty:
+            h_now = format_h(int(row_terbaru["H"].values[0]))
+            val_now = row_terbaru["Total"].values[0]
+            if avg_utama > 0 and (val_now / avg_utama) >= 1.2:
+                st_bg, st_bdr, st_col = "#fef2f2", "#dc2626", "#991b1b"
+                st_ico, st_lbl = "🔴", "PADAT"
+                st_txt = f"Arus {h_now} tercatat <b>{fmt_id(val_now)} {satuan.lower()}</b>, lebih ramai dari biasanya. Sebaiknya atur waktu berangkat lebih awal."
+            elif avg_utama > 0 and (val_now / avg_utama) >= 0.85:
+                st_bg, st_bdr, st_col = "#fffbeb", "#f59e0b", "#92400e"
+                st_ico, st_lbl = "🟡", "RAMAI LANCAR"
+                st_txt = f"Arus {h_now} tercatat <b>{fmt_id(val_now)} {satuan.lower()}</b>, mendekati rata-rata harian ({fmt_id(avg_utama)}). Perjalanan relatif lancar namun mulai meningkat."
+            else:
+                st_bg, st_bdr, st_col = "#f0fdf4", "#16a34a", "#166534"
+                st_ico, st_lbl = "🟢", "LANCAR"
+                st_txt = f"Arus {h_now} tercatat <b>{fmt_id(val_now)} {satuan.lower()}</b>, tergolong lengang dibandingkan hari-hari biasanya. Perjalanan nyaman dan lancar."
+
+            st.markdown(
+                f'<div class="status-box" style="background:{st_bg};border-left-color:{st_bdr};">'
+                f'<div class="status-title" style="color:{st_col};">{st_ico} Status Terkini ({h_now}): {st_lbl}</div>'
+                f'<div class="status-desc" style="color:{st_col};">{st_txt}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
     st.markdown(f"""
     <div class="panel" style="margin-bottom:4px;">
         <div class="panel-hdr">KALENDER KEPADATAN</div>
