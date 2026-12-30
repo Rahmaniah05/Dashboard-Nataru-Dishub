@@ -654,6 +654,9 @@ with b2:
 
     hari_ini = pd.Timestamp.now().normalize()
     _, h_hari_ini = assign_nataru_label(hari_ini)
+    
+    sel_h_param = st.query_params.get("tgl", None)
+    sel_h = int(sel_h_param) if (sel_h_param is not None and sel_h_param.lstrip("-").isdigit()) else None
 
     items_html = ""
     for h in range(-7, 13):
@@ -662,6 +665,7 @@ with b2:
         lbl_h = format_h(h)
         val = h_val_map.get(h)
         is_today = (h == h_hari_ini)
+        is_sel = (h == sel_h)
 
         if val is None:
             chip_bg, chip_col = "#f1f5f9", "#64748b"
@@ -676,17 +680,45 @@ with b2:
             chip_bg, chip_col = "#dcfce7", "#166534"
             tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Lancar"
 
-        box_style = (
-            "border:2px solid #041c54;background:#eff6ff;"
-            if is_today
-            else "border:1px solid #f1f5f9;background:#fff;"
-        )
+        if is_sel:
+            box_style = "border:2px solid #d4af37;background:#fffbeb;"
+        elif is_today:
+            box_style = "border:2px solid #041c54;background:#eff6ff;"
+        else:
+            box_style = "border:1px solid #f1f5f9;background:#fff;"
+
+        href = f"?tgl={h}" if not is_sel else "?"
         items_html += (
-            f'<div title="{tip}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
+            f'<a href="{href}" target="_self" title="{tip}" '
+            f'style="text-decoration:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
             f'padding:3px 1px;border-radius:6px;{box_style}">'
             f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num}</span>'
             f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
             f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
+            f'</a>'
+        )
+
+    # Kotak detail muncul hanya kalau ada tanggal yang diklik
+    detail_html = ""
+    if sel_h is not None and -7 <= sel_h <= 12:
+        sel_tgl = h_to_tgl(sel_h, short=True)
+        sel_val = h_val_map.get(sel_h)
+        if sel_val is None:
+            det_txt = f"Belum ada data masuk untuk tanggal <b>{sel_tgl} ({format_h(sel_h)})</b>."
+        else:
+            if avg_utama > 0 and (sel_val / avg_utama) >= 1.2:
+                ket = "Padat"
+            elif avg_utama > 0 and (sel_val / avg_utama) >= 0.85:
+                ket = "Ramai Lancar"
+            else:
+                ket = "Lancar"
+            det_txt = f"<b>{sel_tgl} ({format_h(sel_h)})</b> — Total: <b>{fmt_id(sel_val)} {satuan.lower()}</b> • Kondisi: <b>{ket}</b>"
+        detail_html = (
+            f'<div style="margin-top:6px;background:#eff6ff;border:1px solid #bfdbfe;'
+            f'border-left:3.5px solid #041c54;border-radius:6px;padding:5px 9px;'
+            f'font-size:10px;color:#041c54;display:flex;justify-content:space-between;align-items:center;">'
+            f'<span>{det_txt}</span>'
+            f'<a href="?" target="_self" style="color:#64748b;text-decoration:none;font-weight:700;margin-left:8px;">✕</a>'
             f'</div>'
         )
 
@@ -696,10 +728,11 @@ with b2:
         <div class="panel-body">
             <div class="kal-legend">{legend_html}</div>
             <div class="kal-grid">{items_html}</div>
+            {detail_html}
         </div>
     </div>
     """, unsafe_allow_html=True)
-
+    
     # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
     st.markdown(f'<div class="chart-hdr">PERBANDINGAN {label_judul_tren} HARIAN</div>', unsafe_allow_html=True)
