@@ -861,7 +861,7 @@ with b3:
 
     # PANEL TERAKHIR SESUAI MODA
     if mode_key == "darat":
-        st.markdown('<div class="chart-hdr">BERANGKAT VS DATANG</div>', unsafe_allow_html=True)
+        st.markdown('<div class="chart-hdr">PENUMPANG BERANGKAT VS DATANG</div>', unsafe_allow_html=True)
         df_flow = df_all.groupby("Periode", as_index=False)[["Berangkat", "Datang"]].sum().sort_values("Periode", ascending=False)
         fig_flow = go.Figure()
         fig_flow.add_trace(go.Bar(name="Berangkat", x=[short_periode(p) for p in df_flow["Periode"]], y=df_flow["Berangkat"], marker_color="#041c54", hovertemplate="Berangkat: %{y:,.0f}<extra></extra>"))
@@ -882,14 +882,14 @@ with b3:
         df_rute = laut_rute[laut_rute["Periode"] == p_utama].sort_values("Total", ascending=False).head(6) if p_utama else pd.DataFrame()
         rows_r = ""
         for _, row in df_rute.iterrows():
-            rows_r += f'<tr><td>{row["Rute"]}</td><td style="text-align:right;font-weight:800;">{fmt_id(row["Total"])}</td></tr>'
+            rows_r += f'<tr><td style="padding:4px 12px;">{row["Rute"]}</td><td style="padding:4px 12px;text-align:right;font-weight:800;">{fmt_id(row["Total"])}</td></tr>'
         if not rows_r:
-            rows_r = '<tr><td colspan="2" style="text-align:center;color:#64748b;">Belum ada data rute</td></tr>'
+            rows_r = '<tr><td colspan="2" style="text-align:center;color:#64748b;padding:8px;">Belum ada data rute</td></tr>'
         st.markdown(f"""
-        <div class="panel" style="margin-top:8px;margin-bottom:0;">
+        <div class="panel" style="margin-top:2px;margin-bottom:0;">
             <div class="panel-hdr">RUTE ASAL → TUJUAN ({short_periode(p_utama)})</div>
             <table class="tbl-th">
-                <thead><tr><th>Rute</th><th style="text-align:right;">Penumpang</th></tr></thead>
+                <thead><tr><th style="padding:5px 12px;">Rute</th><th style="padding:5px 12px;text-align:right;">Penumpang</th></tr></thead>
                 <tbody>{rows_r}</tbody>
             </table>
         </div>
