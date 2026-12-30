@@ -583,24 +583,25 @@ with b1:
             '</div>'
         )
     else:
+        else:
         bottom_b1_html = (
             '<div class="panel" style="margin-bottom:0;">'
             '<div class="panel-hdr">INFO & FASILITAS TOL SIBANCEH</div>'
-            '<div class="panel-body" style="padding:8px 9px;">'
+            '<div class="panel-body" style="padding:12px 9px;">'
             '<div class="ct-grid-4">'
-            '<div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">'
+            '<div class="ct-box" style="padding:16px 6px;border-top:3px solid #041c54;">'
             '<div class="ct-name">Rest Area</div>'
             '<div class="ct-num" style="font-size:12px;">KM 54 (A & B)</div>'
             '</div>'
-            '<div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">'
+            '<div class="ct-box" style="padding:16px 6px;border-top:3px solid #041c54;">'
             '<div class="ct-name">Batas Kecepatan</div>'
             '<div class="ct-num" style="font-size:12px;">60–100 km/j</div>'
             '</div>'
-            '<div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">'
+            '<div class="ct-box" style="padding:16px 6px;border-top:3px solid #041c54;">'
             '<div class="ct-name">Pembayaran</div>'
             '<div class="ct-num" style="font-size:12px;">Non-Tunai (E-Toll)</div>'
             '</div>'
-            '<div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">'
+            '<div class="ct-box" style="padding:16px 6px;border-top:3px solid #041c54;">'
             '<div class="ct-name">Derek / Layanan</div>'
             '<div class="ct-num" style="font-size:12px;">14080 / 24 Jam</div>'
             '</div>'
@@ -914,15 +915,16 @@ with b3:
         rows_g = ""
         for _, row in df_gt.iterrows():
             nama_g = re.sub(r'^(Gerbang\s+Tol|Gerbang)\s+', '', str(row["Gerbang"]), flags=re.IGNORECASE).strip()
-            rows_g += f'<tr><td>{nama_g}</td><td style="text-align:right;font-weight:800;">{fmt_id(row["Total"])}</td></tr>'
+            rows_g += f'<tr><td style="padding:13px 12px;">{nama_g}</td><td style="padding:13px 12px;text-align:right;font-weight:800;">{fmt_id(row["Total"])}</td></tr>'
         if not rows_g:
-            rows_g = '<tr><td colspan="2" style="text-align:center;color:#64748b;">Belum ada data gerbang</td></tr>'
-        st.markdown(f"""
-        <div class="panel" style="margin-top:8px;margin-bottom:0;">
-            <div class="panel-hdr">RINCIAN GERBANG TOL ({short_periode(p_utama)})</div>
-            <table class="tbl-th">
-                <thead><tr><th>Gerbang</th><th style="text-align:right;">Kendaraan</th></tr></thead>
-                <tbody>{rows_g}</tbody>
-            </table>
-        </div>
-        """, unsafe_allow_html=True)
+            rows_g = '<tr><td colspan="2" style="text-align:center;color:#64748b;padding:12px;">Belum ada data gerbang</td></tr>'
+        st.markdown(
+            '<div class="panel" style="margin-top:4px;margin-bottom:0;">'
+            f'<div class="panel-hdr">RINCIAN GERBANG TOL ({short_periode(p_utama)})</div>'
+            '<table class="tbl-th">'
+            '<thead><tr><th style="padding:9px 12px;">Gerbang</th><th style="padding:9px 12px;text-align:right;">Kendaraan</th></tr></thead>'
+            f'<tbody>{rows_g}</tbody>'
+            '</table>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
