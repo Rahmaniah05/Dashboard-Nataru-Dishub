@@ -23,7 +23,7 @@ SHEET_LAUT_ID = "1lkMLuR2-dJvlwFbPm9CDBWD3qYsQ252YS-tlAaXe13g"
 SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 
 # ==========================================
-# 2. CUSTOM CSS (FINAL — LEGA & TIDAK MEPET)
+# 2. CUSTOM CSS (FINAL — LEGA & SEIMBANG)
 # ==========================================
 st.markdown("""
 <style>
@@ -79,7 +79,7 @@ st.markdown("""
         box-shadow: 0 2px 5px rgba(4, 28, 84, 0.05);
     }
 
-    /* PANEL UTAMA (SAMA RAPI SEPERTI TOTAL TAHUNAN) */
+    /* PANEL UTAMA */
     .panel {
         background: #ffffff;
         border: 1px solid #cbd5e1;
@@ -148,7 +148,7 @@ st.markdown("""
     }
     .kal-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 
-    /* BAR JUDUL UNTUK GRAFIK PLOTLY (LEGA & BERJARAK) */
+    /* BAR JUDUL UNTUK GRAFIK PLOTLY */
     .chart-hdr {
         background: linear-gradient(110deg, #041c54 0%, #0a2f7c 100%);
         color: #ffffff; font-size: 11px; font-weight: 800;
@@ -158,13 +158,12 @@ st.markdown("""
         margin-top: 8px;
     }
 
-    /* TIPS */
+    /* TIPS DI BAWAH LAYANAN DARURAT */
     .tips-box {
         background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
         border: 1px solid #cbd5e1; border-left: 4px solid #d4af37;
-        border-radius: 8px; padding: 8px 12px;
-        font-size: 10.5px; color: #1e293b; line-height: 1.45;
-        margin-top: 6px;
+        border-radius: 8px; padding: 9px 12px;
+        font-size: 10.5px; color: #1e293b; line-height: 1.48;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -373,13 +372,21 @@ puncak_val = max_row["Total"].values[0] if not max_row.empty else 0
 top_loc_name = df_loc.iloc[-1][loc_col] if not df_loc.empty else "-"
 top_loc_val = df_loc.iloc[-1]["Total"] if not df_loc.empty else 0
 
+puncak_banding_text = ""
+if p_banding:
+    df_b = df_plot[df_plot["Periode"] == p_banding]
+    if not df_b.empty:
+        pb_row = df_b.sort_values("Total", ascending=False).head(1)
+        pb_h = format_h(int(pb_row["H"].values[0]))
+        puncak_banding_text = f" Sebelumnya ({short_periode(p_banding)}): <b>{pb_h}</b>."
+
 # ==========================================
-# 5. LAYOUT UTAMA 3 BLOK (LEGA & RAPI)
+# 5. LAYOUT UTAMA 3 BLOK (LEGA & SEIMBANG)
 # ==========================================
 b1, b2, b3 = st.columns([0.92, 1.48, 1.25], gap="small")
 
 # ------------------------------------------
-# BLOK 1 (KIRI)
+# BLOK 1 (KIRI) — KPI + TAHUNAN + DARURAT + TIPS
 # ------------------------------------------
 with b1:
     if p_banding:
@@ -421,7 +428,7 @@ with b1:
         <table class="tbl-th">{rows_th}</table>
     </div>
 
-    <div class="panel" style="margin-bottom:0;">
+    <div class="panel">
         <div class="panel-hdr">LAYANAN DARURAT & INFO</div>
         <div class="panel-body" style="padding:8px;">
             <div class="ct-grid-4">
@@ -431,6 +438,12 @@ with b1:
                 <div class="ct-box"><div class="ct-name">Info Tol</div><div class="ct-num">14080</div></div>
             </div>
         </div>
+    </div>
+
+    <div class="tips-box">
+        <b style="color:#041c54;text-transform:uppercase;font-size:10px;">Tips Perjalanan</b><br>
+        • Terpadat: <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()})<br>
+        • Puncak: <b>{puncak_h}</b>.{puncak_banding_text}
     </div>
     """, unsafe_allow_html=True)
 
@@ -519,7 +532,7 @@ with b2:
         plot_bgcolor="white",
         paper_bgcolor="white",
         margin=dict(l=10, r=10, t=28, b=28),
-        height=390,
+        height=405,
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=10, color="#041c54")),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickformat=",.0f", separatethousands=True, tickfont=dict(size=9.5, color="#041c54")),
         xaxis=dict(title="", showgrid=False, fixedrange=True, tickangle=0, tickfont=dict(size=9, color="#041c54")),
@@ -528,7 +541,7 @@ with b2:
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 
 # ------------------------------------------
-# BLOK 3 (KANAN)
+# BLOK 3 (KANAN) — BARPLOT LEBIH BESAR TANPA TIPS
 # ------------------------------------------
 with b3:
     st.markdown(f'<div class="chart-hdr" style="margin-top:0;">{loc_title.upper()}</div>', unsafe_allow_html=True)
@@ -555,16 +568,16 @@ with b3:
             hovermode="y unified",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=8, r=10, t=12, b=40),
-            height=245,
-            legend=dict(orientation="h", yanchor="top", y=-0.14, xanchor="center", x=0.5, title="", font=dict(size=9.5, color="#041c54")),
-            xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=8.5, color="#041c54")),
-            yaxis=dict(title="", fixedrange=True, automargin=True, dtick=1, tickfont=dict(size=9.5, color="#041c54")),
+            margin=dict(l=8, r=10, t=14, b=42),
+            height=310,
+            legend=dict(orientation="h", yanchor="top", y=-0.12, xanchor="center", x=0.5, title="", font=dict(size=9.5, color="#041c54")),
+            xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=9, color="#041c54")),
+            yaxis=dict(title="", fixedrange=True, automargin=True, dtick=1, tickfont=dict(size=10, color="#041c54")),
             hoverlabel=dict(bgcolor="#041c54", font_size=11, font_color="white")
         )
         st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 
-    # PANEL TERAKHIR SESUAI MODA (TABEL UNTUK LAUT & TOL)
+    # PANEL TERAKHIR SESUAI MODA
     if mode_key == "darat":
         st.markdown('<div class="chart-hdr">BERANGKAT VS DATANG</div>', unsafe_allow_html=True)
         df_flow = df_all.groupby("Periode", as_index=False)[["Berangkat", "Datang"]].sum().sort_values("Periode", ascending=False)
@@ -575,11 +588,11 @@ with b3:
             barmode="group",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=8, r=10, t=24, b=20),
-            height=155,
+            margin=dict(l=8, r=10, t=26, b=22),
+            height=195,
             legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
             xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9.5, color="#041c54")),
-            yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=8.5, color="#041c54")),
+            yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=9, color="#041c54")),
         )
         st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
 
@@ -591,7 +604,7 @@ with b3:
         if not rows_r:
             rows_r = '<tr><td colspan="2" style="text-align:center;color:#64748b;">Belum ada data rute</td></tr>'
         st.markdown(f"""
-        <div class="panel" style="margin-top:8px;margin-bottom:6px;">
+        <div class="panel" style="margin-top:8px;margin-bottom:0;">
             <div class="panel-hdr">RUTE ASAL → TUJUAN ({short_periode(p_utama)})</div>
             <table class="tbl-th">
                 <thead><tr><th>Rute</th><th style="text-align:right;">Penumpang</th></tr></thead>
@@ -609,7 +622,7 @@ with b3:
         if not rows_g:
             rows_g = '<tr><td colspan="2" style="text-align:center;color:#64748b;">Belum ada data gerbang</td></tr>'
         st.markdown(f"""
-        <div class="panel" style="margin-top:8px;margin-bottom:6px;">
+        <div class="panel" style="margin-top:8px;margin-bottom:0;">
             <div class="panel-hdr">RINCIAN GERBANG TOL ({short_periode(p_utama)})</div>
             <table class="tbl-th">
                 <thead><tr><th>Gerbang</th><th style="text-align:right;">Kendaraan</th></tr></thead>
@@ -617,19 +630,3 @@ with b3:
             </table>
         </div>
         """, unsafe_allow_html=True)
-
-    puncak_banding_text = ""
-    if p_banding:
-        df_b = df_plot[df_plot["Periode"] == p_banding]
-        if not df_b.empty:
-            pb_row = df_b.sort_values("Total", ascending=False).head(1)
-            pb_h = format_h(int(pb_row["H"].values[0]))
-            puncak_banding_text = f" Sebelumnya ({short_periode(p_banding)}): <b>{pb_h}</b>."
-
-    st.markdown(f"""
-    <div class="tips-box">
-        <b style="color:#041c54;text-transform:uppercase;font-size:10px;">Tips Perjalanan</b><br>
-        • Terpadat: <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()})<br>
-        • Puncak: <b>{puncak_h}</b>.{puncak_banding_text}
-    </div>
-    """, unsafe_allow_html=True)
