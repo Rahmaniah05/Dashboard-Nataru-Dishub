@@ -610,7 +610,7 @@ with b1:
 # BLOK 2 (TENGAH) — STATUS + 1 KALENDER RAPI + GRAFIK TANGGAL
 # ------------------------------------------
 with b2:
-    # STATUS TERKINI (BAHASA MUDAH DIPAHAMI MASYARAKAT)
+    # STATUS TERKINI 
     if not df_utama.empty:
         row_terbaru = df_utama[df_utama["Total"] > 0].sort_values("H", ascending=False).head(1)
         if not row_terbaru.empty:
@@ -723,15 +723,17 @@ with b2:
         )
 
     st.markdown(f"""
-    <div class="panel" style="margin-bottom:4px;">
-        <div class="panel-hdr">KALENDER KEPADATAN</div>
-        <div class="panel-body">
-            <div class="kal-legend">{legend_html}</div>
-            <div class="kal-grid">{items_html}</div>
-            {detail_html}
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="panel" style="margin-bottom:4px;">'
+        '<div class="panel-hdr">KALENDER KEPADATAN</div>'
+        '<div class="panel-body">'
+        f'<div class="kal-legend">{legend_html}</div>'
+        f'<div class="kal-grid">{items_html}</div>'
+        f'{detail_html}'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True
+    )
     
     # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
