@@ -29,15 +29,29 @@ st.markdown("""
 <style>
     .stApp { background-color: #f1f5f9; }
 
-    /* COMPACT LANDSCAPE MODE (1 LAYAR PENUH) */
+    /* COMPACT LANDSCAPE MODE — ZERO SCROLL (1 LAYAR PENUH) */
+    header[data-testid="stHeader"] { display: none; }
     .block-container {
-        padding-top: 3.2rem !important;   /* Diperbesar biar header tidak terpotong */
-        padding-bottom: 0.7rem !important;
-        padding-left: 1.4rem !important;
-        padding-right: 1.4rem !important;
+        padding-top: 0.4rem !important;
+        padding-bottom: 0.2rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
         max-width: 100% !important;
     }
-    header[data-testid="stHeader"] { display: none; }
+    div[data-testid="stVerticalBlock"] { gap: 0.35rem !important; }
+    div[data-testid="stHorizontalBlock"] { gap: 0.6rem !important; }
+    .header-banner { padding: 8px 20px !important; margin-bottom: 2px !important; }
+    .header-title { font-size: 20px !important; }
+    .header-sub { font-size: 11px !important; margin-top: 2px !important; }
+    .update-pill { padding: 2px 12px !important; font-size: 10.5px !important; margin-bottom: 2px !important; }
+    .kpi-card { padding: 6px 10px !important; margin-bottom: 2px !important; }
+    .kpi-value { font-size: 18px !important; margin: 1px 0 2px 0 !important; }
+    .chart-box { padding: 5px 12px !important; margin-bottom: 2px !important; }
+    .chart-title { font-size: 12px !important; }
+    .kal-grid { padding: 3px !important; gap: 3px !important; margin-bottom: 4px !important; }
+    .contact-card { padding: 6px !important; }
+    .contact-num { font-size: 18px !important; }
+    .insight-box { padding: 6px 12px !important; margin-top: 0 !important; margin-bottom: 0 !important; }
 
     /* HEADER UTAMA */
     .header-banner {
@@ -403,13 +417,18 @@ with blok_kiri:
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
         legend_text = (
-            f"<b>Lancar</b> (&lt; {fmt_id(batas_bawah)}) &nbsp;|&nbsp; "
-            f"<b>Ramai Lancar</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)}) &nbsp;|&nbsp; "
-            f"<b>Padat</b> (&gt; {fmt_id(batas_atas)}) &nbsp;|&nbsp; "
-            f"Belum ada data"
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt; {fmt_id(batas_bawah)})</span> &nbsp;&nbsp; '
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span> &nbsp;&nbsp; '
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt; {fmt_id(batas_atas)})</span> &nbsp;&nbsp; '
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
         )
     else:
-        legend_text = "Hijau: Lancar | Kuning: Ramai Lancar | Merah: Padat | Abu: Belum ada data"
+        legend_text = (
+            '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#16a34a;display:inline-block;"></span><b>Lancar</b></span> &nbsp;&nbsp; '
+            '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#eab308;display:inline-block;"></span><b>Sedang</b></span> &nbsp;&nbsp; '
+            '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#dc2626;display:inline-block;"></span><b>Padat</b></span> &nbsp;&nbsp; '
+            '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
+        )
 
     st.markdown(f"""
     <div class="chart-box"><div class="chart-title">KALENDER KEPADATAN</div></div>
