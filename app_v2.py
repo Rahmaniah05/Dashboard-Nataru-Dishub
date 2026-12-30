@@ -24,7 +24,7 @@ SHEET_LAUT_ID = "1lkMLuR2-dJvlwFbPm9CDBWD3qYsQ252YS-tlAaXe13g"
 SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
 
 # ==========================================
-# 2. CUSTOM CSS (FINAL — LEGA & SEIMBANG)
+# 2. CUSTOM CSS (FINAL — RAPI, LEGA & SEIMBANG)
 # ==========================================
 st.markdown("""
 <style>
@@ -96,7 +96,7 @@ st.markdown("""
         font-weight: 800;
         letter-spacing: 0.4px;
         text-transform: uppercase;
-        padding: 6px 13px;
+        padding: 7px 14px;
         border-bottom: 2.5px solid #d4af37;
     }
     .panel-body { padding: 8px 11px; }
@@ -215,20 +215,6 @@ st.markdown("""
     .tips-box ul { margin: 6px 0 0 0; padding-left: 16px; }
     .tips-box li { margin-bottom: 4px; }
     .tips-box li:last-child { margin-bottom: 0; }
-    
-    /* TOMBOL KALENDER RAPI & TIDAK KEPOTONG */
-    div[data-testid="column"] button {
-        padding: 4px 1px !important;
-        min-height: 38px !important;
-        line-height: 1.15 !important;
-    }
-    div[data-testid="column"] button p {
-        font-size: 9.5px !important;
-        font-weight: 700 !important;
-        white-space: pre-line !important;
-        text-align: center !important;
-        margin: 0 !important;
-    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -369,6 +355,11 @@ def assign_nataru_label(dt):
 
 def format_h(h):
     return "H" if h == 0 else f"H{h:+d}"
+
+def h_to_tgl(h, short=True):
+    dt = pd.Timestamp(2025, 12, 25) + pd.Timedelta(days=int(h))
+    bln = "Des" if dt.month == 12 else "Jan"
+    return f"{dt.day:02d} {bln}" if short else f"{dt.day:02d}"
 
 def fmt_id(val):
     return f"{val:,.0f}".replace(",", ".")
@@ -516,7 +507,7 @@ if p_banding:
         puncak_banding_text = f" Sebelumnya ({short_periode(p_banding)}): <b>{pb_h}</b>."
 
 # ==========================================
-# 5. LAYOUT UTAMA 3 BLOK (LEGA & SEIMBANG)
+# 5. LAYOUT UTAMA 3 BLOK
 # ==========================================
 b1, b2, b3 = st.columns([0.92, 1.48, 1.25], gap="small")
 
@@ -539,7 +530,6 @@ with b1:
         cls = ' class="aktif"' if i == 0 else ""
         rows_th += f'<tr{cls}><td>{per}</td><td style="text-align:right;font-weight:800;">{fmt_id(val_th)}</td></tr>'
 
-    # Khusus Moda Laut: sisipkan Kondisi Cuaca sebelum Tips & ringkas Tips jadi 2 poin inti
     cuaca_html = ""
     if mode_key == "laut":
         data_wx = get_cuaca_laut()
@@ -617,14 +607,9 @@ with b1:
     """, unsafe_allow_html=True)
 
 # ------------------------------------------
-# BLOK 2 (TENGAH) — STATUS + KALENDER KLIK + GRAFIK TANGGAL
+# BLOK 2 (TENGAH) — STATUS + 1 KALENDER RAPI + GRAFIK TANGGAL
 # ------------------------------------------
 with b2:
-    def h_to_tgl(h, short=True):
-        dt = pd.Timestamp(2025, 12, 25) + pd.Timedelta(days=int(h))
-        bln = "Des" if dt.month == 12 else "Jan"
-        return f"{dt.day:02d} {bln}" if short else f"{dt.day:02d}"
-
     # STATUS TERKINI (BAHASA MUDAH DIPAHAMI MASYARAKAT)
     if not df_utama.empty:
         row_terbaru = df_utama[df_utama["Total"] > 0].sort_values("H", ascending=False).head(1)
@@ -654,7 +639,7 @@ with b2:
                 unsafe_allow_html=True,
             )
 
-    # KALENDER KEPADATAN (DESAIN RAPI HTML/CSS + TOOLTIP HOVER)
+    # KALENDER KEPADATAN (HTML/CSS RAPI + TOOLTIP HOVER)
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
@@ -715,55 +700,6 @@ with b2:
     </div>
     """, unsafe_allow_html=True)
 
-    # Grid tombol kalender 2 baris x 10 hari (H-7 s.d. H+12)
-    for row_start in (-7, 3):
-        cols_kal = st.columns(10, gap="small")
-        for idx, h in enumerate(range(row_start, row_start + 10)):
-            tgl_num = h_to_tgl(h, short=False)
-            lbl_h = format_h(h)
-            val = h_val_map.get(h)
-            if val is None:
-                dot = "⚪"
-            elif avg_utama > 0 and (val / avg_utama) >= 1.2:
-                dot = "🔴"
-            elif avg_utama > 0 and (val / avg_utama) >= 0.85:
-                dot = "🟡"
-            else:
-                dot = "🟢"
-            with cols_kal[idx]:
-                is_selected = (st.session_state["selected_h"] == h)
-                if st.button(
-                    f"{tgl_num}\n{dot}",
-                    key=f"kal_{mode_key}_{h}",
-                    help=f"{tgl_num} ({lbl_h})",
-                    use_container_width=True,
-                    type="primary" if is_selected else "secondary",
-                ):
-                    st.session_state["selected_h"] = None if is_selected else h
-                    st.rerun()
-
-    # Tampilkan detail tanggal yang sedang diklik
-    sel_h = st.session_state.get("selected_h")
-    if sel_h is not None:
-        sel_tgl = h_to_tgl(sel_h)
-        sel_val = h_val_map.get(sel_h)
-        if sel_val is None:
-            det_txt = f"Belum ada data masuk untuk tanggal <b>{sel_tgl} ({format_h(sel_h)})</b>."
-        else:
-            if avg_utama > 0 and (sel_val / avg_utama) >= 1.2:
-                ket = "Padat"
-            elif avg_utama > 0 and (sel_val / avg_utama) >= 0.85:
-                ket = "Ramai Lancar"
-            else:
-                ket = "Lancar"
-            det_txt = f"<b>{sel_tgl} ({format_h(sel_h)})</b> — Total: <b>{fmt_id(sel_val)} {satuan.lower()}</b> • Kondisi: <b>{ket}</b>"
-        st.markdown(
-            f'<div style="background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #041c54;'
-            f'border-radius:7px;padding:6px 10px;font-size:10.5px;color:#041c54;margin-top:2px;">'
-            f'{det_txt}</div>',
-            unsafe_allow_html=True,
-        )
-
     # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
     st.markdown(f'<div class="chart-hdr">PERBANDINGAN {label_judul_tren} HARIAN</div>', unsafe_allow_html=True)
@@ -793,7 +729,7 @@ with b2:
         hovermode="x unified",
         plot_bgcolor="white",
         paper_bgcolor="white",
-        margin=dict(l=10, r=10, t=24, b=28),
+        margin=dict(l=10, r=10, t=24, b=30),
         height=300,
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=10, color="#041c54")),
         yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickformat=",.0f", separatethousands=True, tickfont=dict(size=9.5, color="#041c54")),
