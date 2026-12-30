@@ -850,9 +850,9 @@ with b3:
             hovermode="y unified",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=8, r=10, t=14, b=42),
-            height=310,
-            legend=dict(orientation="h", yanchor="top", y=-0.12, xanchor="center", x=0.5, title="", font=dict(size=9.5, color="#041c54")),
+            margin=dict(l=8, r=10, t=10, b=32),   # <--- Rapetin dikit atas & bawahnya
+            height=290,                            # <--- Turunkan dari 310 ke 290 (atau 285)
+            legend=dict(orientation="h", yanchor="top", y=-0.10, xanchor="center", x=0.5, title="", font=dict(size=9.5, color="#041c54")),
             xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=9, color="#041c54")),
             yaxis=dict(title="", fixedrange=True, automargin=True, dtick=1, tickfont=dict(size=10, color="#041c54")),
             hoverlabel=dict(bgcolor="#041c54", font_size=11, font_color="white")
