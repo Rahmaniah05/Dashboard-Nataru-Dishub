@@ -140,17 +140,26 @@ st.markdown("""
     .ct-name { font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase; }
     .ct-num { font-size: 13.5px; font-weight: 800; color: #041c54; line-height: 1.2; margin-top: 2px; }
 
-    /* CUACA LAUT 3 KOLOM */
-    .wx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    /* CUACA LAUT 3 KOLOM (LEBIH LEGA KE BAWAH) */
+    .wx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .wx-card {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
-        border-radius: 7px;
-        padding: 6px 4px;
+        border-top: 3px solid #041c54;
+        border-radius: 8px;
+        padding: 18px 6px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 155px;
     }
-    .wx-day { font-size: 8.5px; font-weight: 800; color: #64748b; text-transform: uppercase; }
-    .wx-cond { font-size: 10.5px; font-weight: 800; color: #041c54; margin: 2px 0; }
-    .wx-meta { font-size: 8.5px; color: #475569; line-height: 1.25; }
+    .wx-day { font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .wx-cond { font-size: 12px; font-weight: 800; color: #041c54; margin: 4px 0 8px 0; }
+    .wx-meta { font-size: 9.5px; color: #475569; line-height: 1.5; }
+
+    /* TABEL BERANGKAT & DATANG (LEGA KE BAWAH) */
+    .tbl-bd td { padding: 14px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; font-size: 11.5px; }
+    .tbl-bd tr:last-child td { border-bottom: none; }
 
     /* KALENDER */
     .kal-legend {
@@ -195,22 +204,20 @@ st.markdown("""
         box-sizing: border-box;
     }
 
-    /* TIPS DI BAWAH LAYANAN DARURAT */
+    /* TIPS DI BAWAH GRAFIK PERBANDINGAN (BLOK 2) */
     .tips-box {
         background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
         border: 1px solid #cbd5e1;
-        border-left: 4px solid #d4af37;
+        border-left: 4.5px solid #d4af37;
         border-radius: 9px;
-        padding: 12px 14px;
+        padding: 10px 14px;
         font-size: 10.5px;
         color: #1e293b;
-        line-height: 1.5;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
+        line-height: 1.45;
+        margin-top: 6px;
     }
-    .tips-box ul { margin: 6px 0 0 0; padding-left: 16px; }
-    .tips-box li { margin-bottom: 4px; }
+    .tips-box ul { margin: 4px 0 0 0; padding-left: 16px; }
+    .tips-box li { margin-bottom: 3px; }
     .tips-box li:last-child { margin-bottom: 0; }
 </style>
 """, unsafe_allow_html=True)
@@ -527,7 +534,7 @@ with b1:
         cls = ' class="aktif"' if i == 0 else ""
         rows_th += f'<tr{cls}><td>{per}</td><td style="text-align:right;font-weight:800;">{fmt_id(val_th)}</td></tr>'
 
-    cuaca_html = ""
+    # PANEL BAWAH BLOK 1 (SESUAI MODA)
     if mode_key == "laut":
         data_wx = get_cuaca_laut()
         wx_cards = ""
@@ -536,27 +543,49 @@ with b1:
                 f'<div class="wx-card">'
                 f'<div class="wx-day">{w["hari"]}</div>'
                 f'<div class="wx-cond">{w["kondisi"]}</div>'
-                f'<div class="wx-meta">Gel. {w["gel"]}<br>Angin {w["angin"]} • {w["suhu"]}</div>'
+                f'<div class="wx-meta">Gelombang<br><b>{w["gel"]}</b><br><br>Angin<br><b>{w["angin"]}</b> • <b>{w["suhu"]}</b></div>'
                 f'</div>'
             )
-        cuaca_html = (
-            '<div class="panel">'
+        bottom_b1_html = (
+            '<div class="panel" style="margin-bottom:0;">'
             '<div class="panel-hdr">KONDISI CUACA PERAIRAN</div>'
-            '<div class="panel-body" style="padding:7px 8px;">'
+            '<div class="panel-body" style="padding:10px 9px;">'
             f'<div class="wx-grid">{wx_cards}</div>'
             '</div>'
             '</div>'
         )
-        tips_items = (
-            f'<li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>'
-            f'<li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>'
+    elif mode_key == "darat":
+        df_bd = df_all.groupby("Periode", as_index=False)[["Berangkat", "Datang", "Total"]].sum().sort_values("Periode", ascending=False)
+        rows_bd = ""
+        for i, row in df_bd.iterrows():
+            cls = ' class="aktif"' if row["Periode"] == p_utama else ""
+            rows_bd += (
+                f'<tr{cls}>'
+                f'<td>{short_periode(row["Periode"])}</td>'
+                f'<td style="text-align:right;font-weight:700;">{fmt_id(row["Berangkat"])}</td>'
+                f'<td style="text-align:right;font-weight:700;">{fmt_id(row["Datang"])}</td>'
+                f'</tr>'
+            )
+        bottom_b1_html = (
+            '<div class="panel" style="margin-bottom:0;">'
+            '<div class="panel-hdr">ANGKUTAN BERANGKAT & DATANG</div>'
+            '<table class="tbl-th tbl-bd">'
+            '<thead><tr><th>Periode</th><th style="text-align:right;">Berangkat</th><th style="text-align:right;">Datang</th></tr></thead>'
+            f'<tbody>{rows_bd}</tbody>'
+            '</table>'
+            '</div>'
         )
     else:
-        tips_items = (
-            f'<li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> dengan total <b>{fmt_id(top_loc_val)} {satuan.lower()}</b>.</li>'
-            f'<li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>'
-            '<li>Disarankan berangkat lebih awal di luar jam/hari puncak serta pastikan kondisi kendaraan dan jadwal keberangkatan sebelum menuju lokasi.</li>'
-            '<li>Pantau informasi cuaca dan lalu lintas terbaru melalui kanal resmi Dishub Aceh atau hubungi layanan darurat jika diperlukan.</li>'
+        df_gt_b1 = tol_loc[tol_loc["Periode"] == p_utama].sort_values("Total", ascending=False).head(4) if p_utama else pd.DataFrame()
+        rows_g1 = ""
+        for _, row in df_gt_b1.iterrows():
+            nama_g = re.sub(r'^(Gerbang\s+Tol|Gerbang)\s+', '', str(row["Gerbang"]), flags=re.IGNORECASE).strip()
+            rows_g1 += f'<tr><td>{nama_g}</td><td style="text-align:right;font-weight:800;">{fmt_id(row["Total"])}</td></tr>'
+        bottom_b1_html = (
+            '<div class="panel" style="margin-bottom:0;">'
+            f'<div class="panel-hdr">GERBANG TOL TERPADAT ({short_periode(p_utama)})</div>'
+            f'<table class="tbl-th tbl-bd"><tbody>{rows_g1}</tbody></table>'
+            '</div>'
         )
 
     st.markdown(f"""
@@ -595,12 +624,7 @@ with b1:
         </div>
     </div>
 
-    {cuaca_html}
-
-    <div class="tips-box">
-        <b style="color:#041c54;text-transform:uppercase;font-size:10px;letter-spacing:0.3px;">Tips & Panduan Perjalanan</b>
-        <ul>{tips_items}</ul>
-    </div>
+    {bottom_b1_html}
     """, unsafe_allow_html=True)
 
 # ------------------------------------------
@@ -759,7 +783,19 @@ with b2:
         hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
     )
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
-
+    # TIPS & PANDUAN PERJALANAN (DI BAWAH GRAFIK PERBANDINGAN)
+    tips_items = (
+        f'<li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> dengan total <b>{fmt_id(top_loc_val)} {satuan.lower()}</b>.</li>'
+        f'<li>Puncak arus sementara terjadi pada <b>{puncak_h}</b>.{puncak_banding_text}</li>'
+        '<li>Disarankan berangkat lebih awal di luar jam/hari puncak serta pastikan kondisi kendaraan dan jadwal keberangkatan sebelum menuju lokasi.</li>'
+    )
+    st.markdown(f"""
+    <div class="tips-box">
+        <b style="color:#041c54;text-transform:uppercase;font-size:10px;letter-spacing:0.3px;">Tips & Panduan Perjalanan</b>
+        <ul>{tips_items}</ul>
+    </div>
+    """, unsafe_allow_html=True)
+    
 # ------------------------------------------
 # BLOK 3 (KANAN)
 # ------------------------------------------
