@@ -336,3 +336,234 @@ top_loc_val = df_loc.iloc[-1]["Total"] if not df_loc.empty else 0
 blok_kiri, blok_kanan = st.columns([1.05, 1], gap="small")
 
 # ------------------------------------------
+# BLOK 1 (KIRI): TOTAL -> KALENDER -> GRAFIK HARIAN
+# ------------------------------------------
+with blok_kiri:
+    k1, k2 = st.columns(2)
+    with k1:
+        if p_banding:
+            tot_banding = df_plot[df_plot["Periode"] == p_banding]["Total"].sum()
+            pct = ((tot_utama - tot_banding) / tot_banding * 100) if tot_banding > 0 else 0
+            b_cls = "kpi-badge-up" if pct >= 0 else "kpi-badge-down"
+            arrow = "▲" if pct >= 0 else "▼"
+            badge_html = f'<span class="{b_cls}">{arrow} {pct:+.1f}% vs {p_banding}</span>'
+        else:
+            badge_html = f'<span class="kpi-badge-neutral">{satuan}</span>'
+        st.markdown(f"""
+        <div class="kpi-card">
+            <div class="kpi-label">Total {satuan} ({p_utama})</div>
+            <div class="kpi-value">{fmt_id(tot_utama)}</div>
+            {badge_html}
+        </div>
+        """, unsafe_allow_html=True)
+    with k2:
+        st.markdown(f"""
+        <div class="kpi-card">
+            <div class="kpi-label">Rata-rata / Hari & Puncak ({puncak_h})</div>
+            <div class="kpi-value">{fmt_id(avg_utama)}</div>
+            <span class="kpi-badge-neutral">Puncak: {fmt_id(puncak_val)} {satuan}</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+    # Kalender Kepadatan (Lancar / Sedang / Padat / Belum ada data)
+    batas_bawah = avg_utama * 0.85
+    batas_atas = avg_utama * 1.2
+    if avg_utama > 0:
+        legend_text = (
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b> (&lt; {fmt_id(batas_bawah)})</span> &nbsp; '
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b> ({fmt_id(batas_bawah)}–{fmt_id(batas_atas)})</span> &nbsp; '
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b> (&gt; {fmt_id(batas_atas)})</span> &nbsp; '
+            f'<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
+        )
+    else:
+        legend_text = (
+            '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block;"></span><b>Lancar</b></span> &nbsp; '
+            '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#eab308;display:inline-block;"></span><b>Sedang</b></span> &nbsp; '
+            '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#dc2626;display:inline-block;"></span><b>Padat</b></span> &nbsp; '
+            '<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:2px;background:#cbd5e1;display:inline-block;"></span>Belum ada data</span>'
+        )
+
+    st.markdown(f"""
+    <div class="chart-box"><div class="chart-title">KALENDER KEPADATAN</div></div>
+    <div class="legend-kal">{legend_text}</div>
+    """, unsafe_allow_html=True)
+
+    hari_ini = pd.Timestamp.now().normalize()
+    _, h_hari_ini = assign_nataru_label(hari_ini)
+
+    items_html = ""
+    for h in range(-7, 13):
+        tgl_num = (25 + h) if (25 + h) <= 31 else (25 + h - 31)
+        lbl_h = format_h(h)
+        val = h_val_map.get(h)
+        is_today = (h == h_hari_ini)
+
+        if val is None:
+            chip_bg, chip_col = "#f1f5f9", "#64748b"
+        elif avg_utama > 0 and (val / avg_utama) >= 1.2:
+            chip_bg, chip_col = "#fee2e2", "#991b1b"
+        elif avg_utama > 0 and (val / avg_utama) >= 0.85:
+            chip_bg, chip_col = "#fef3c7", "#92400e"
+        else:
+            chip_bg, chip_col = "#dcfce7", "#166534"
+
+        box_style = "border:2px solid #041c54;background:#eff6ff;" if is_today else "border:1px solid transparent;background:#ffffff;"
+        items_html += (
+            f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;'
+            f'padding:2px 1px;border-radius:6px;{box_style}">'
+            f'<span style="font-size:10.5px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num:02d}</span>'
+            f'<span style="font-size:8.5px;font-weight:700;background:{chip_bg};color:{chip_col};'
+            f'padding:1px 4px;border-radius:999px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
+            f'</div>'
+        )
+    st.markdown(f'<div class="kal-grid">{items_html}</div>', unsafe_allow_html=True)
+
+    # Grafik Perbandingan Harian (semua garis solid, label bawah tidak terpotong)
+    label_judul_tren = "KENDARAAN" if "Tol" in moda else "PENUMPANG"
+    st.markdown(
+        f'<div class="chart-box"><div class="chart-title">PERBANDINGAN {label_judul_tren} HARIAN</div></div>',
+        unsafe_allow_html=True
+    )
+
+    fig = go.Figure()
+    periode_list = sorted(df_plot["Periode"].unique(), reverse=True)
+    warna_periode = ["#0d6efd", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6"]
+
+    for i, p in enumerate(periode_list):
+        sub = df_plot[df_plot["Periode"] == p].sort_values("H").copy()
+        if i == 0:
+            sub = sub[sub["Total"] > 0]
+            width = 3.0
+        else:
+            width = 1.9
+        color = warna_periode[i % len(warna_periode)]
+        fig.add_trace(go.Scatter(
+            x=[format_h(h) for h in sub["H"]],
+            y=sub["Total"],
+            mode="lines+markers",
+            name=f"{p}",
+            line=dict(color=color, width=width, dash="solid", shape="spline"),
+            marker=dict(size=5 if i == 0 else 3.5),
+            hovertemplate=f"<b>%{{x}}</b><br>{p}: %{{y:,.0f}} {satuan}<extra></extra>"
+        ))
+
+    fig.update_layout(
+        hovermode="x unified",
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        margin=dict(l=8, r=8, t=18, b=22),
+        height=175,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
+        yaxis=dict(title="", rangemode="tozero", gridcolor="#f1f5f9", fixedrange=True, tickfont=dict(size=10)),
+        xaxis=dict(title="", showgrid=False, fixedrange=True, tickfont=dict(size=9.5)),
+        hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
+    )
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+
+# ------------------------------------------
+# BLOK 2 (KANAN): TOTAL TAHUNAN -> 2 GRAFIK PERBANDINGAN
+# ------------------------------------------
+with blok_kanan:
+    tot_tahunan = df_all.groupby("Periode")["Total"].sum().sort_index(ascending=False)
+    st.markdown('<div class="chart-box"><div class="chart-title">TOTAL TAHUNAN</div></div>', unsafe_allow_html=True)
+    cols_th = st.columns(len(tot_tahunan) if len(tot_tahunan) > 0 else 1)
+    for idx, (per, val_th) in enumerate(tot_tahunan.items()):
+        with cols_th[idx]:
+            st.markdown(f"""
+            <div class="kpi-card" style="text-align:center;">
+                <div class="kpi-label">{per}</div>
+                <div class="kpi-value" style="font-size:15px;">{fmt_id(val_th)}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+    # Grafik 1: Lokasi Terpadat
+    st.markdown(f'<div class="chart-box"><div class="chart-title">{loc_title.upper()} (PERBANDINGAN TAHUN)</div></div>', unsafe_allow_html=True)
+    if not df_loc_all.empty and loc_col in df_loc_all.columns:
+        df_loc_clean = df_loc_all.copy()
+        df_loc_clean["Label_Bersih"] = df_loc_clean[loc_col].astype(str).apply(
+            lambda x: re.sub(r'^(Terminal|Gerbang\s+Tol|Gerbang)\s+', '', x, flags=re.IGNORECASE).strip()
+        )
+        urutan_loc = df_loc_clean.groupby("Label_Bersih")["Total"].sum().sort_values(ascending=True).tail(8).index.tolist()
+        df_loc_top = df_loc_clean[df_loc_clean["Label_Bersih"].isin(urutan_loc)].copy()
+
+        fig_bar = px.bar(
+            df_loc_top,
+            x="Total",
+            y="Label_Bersih",
+            color="Periode",
+            barmode="group",
+            orientation="h",
+            category_orders={"Label_Bersih": urutan_loc},
+        )
+        fig_bar.update_traces(
+            hovertemplate=f"%{{x:,.0f}} {satuan}<extra>%{{fullData.name}}</extra>"
+        )
+        fig_bar.update_layout(
+            hovermode="y unified",
+            plot_bgcolor="white",
+            paper_bgcolor="white",
+            margin=dict(l=8, r=8, t=18, b=18),
+            height=165,
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
+            xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9.5)),
+            yaxis=dict(title="", fixedrange=True, automargin=True, tickfont=dict(size=10, color="#041c54")),
+            hoverlabel=dict(bgcolor="#041c54", font_size=11.5, font_color="white")
+        )
+        st.plotly_chart(fig_bar, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+
+    # Grafik 2: Berangkat vs Datang
+    st.markdown('<div class="chart-box"><div class="chart-title">PERBANDINGAN BERANGKAT VS DATANG</div></div>', unsafe_allow_html=True)
+    if has_flow and "Berangkat" in df_all.columns and "Datang" in df_all.columns:
+        df_flow = df_all.groupby("Periode", as_index=False)[["Berangkat", "Datang"]].sum().sort_values("Periode", ascending=False)
+        fig_flow = go.Figure()
+        fig_flow.add_trace(go.Bar(name="Berangkat", x=df_flow["Periode"], y=df_flow["Berangkat"], marker_color="#041c54"))
+        fig_flow.add_trace(go.Bar(name="Datang", x=df_flow["Periode"], y=df_flow["Datang"], marker_color="#d4af37"))
+        fig_flow.update_layout(
+            barmode="group",
+            plot_bgcolor="white",
+            paper_bgcolor="white",
+            margin=dict(l=8, r=8, t=18, b=20),
+            height=145,
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
+            xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9.5)),
+            yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickfont=dict(size=9.5)),
+        )
+        st.plotly_chart(fig_flow, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+    else:
+        st.info(f"Total kendaraan tertinggi pada periode {p_utama} terjadi di **{top_loc_name}** ({fmt_id(top_loc_val)} {satuan}).")
+
+# ==========================================
+# 6. BAWAH: LAYANAN INFORMASI (KIRI) & TIPS PERJALANAN (KANAN)
+# ==========================================
+bawah_kiri, bawah_kanan = st.columns([1.1, 1], gap="small")
+
+with bawah_kiri:
+    st.markdown('<div class="chart-box"><div class="chart-title">LAYANAN DARURAT & INFORMASI PERJALANAN</div></div>', unsafe_allow_html=True)
+    ct1, ct2, ct3, ct4 = st.columns(4)
+    with ct1:
+        st.markdown('<div class="contact-card"><div class="contact-name">Darurat</div><div class="contact-num">112</div></div>', unsafe_allow_html=True)
+    with ct2:
+        st.markdown('<div class="contact-card"><div class="contact-name">Polisi</div><div class="contact-num">110</div></div>', unsafe_allow_html=True)
+    with ct3:
+        st.markdown('<div class="contact-card"><div class="contact-name">Basarnas</div><div class="contact-num">115</div></div>', unsafe_allow_html=True)
+    with ct4:
+        st.markdown('<div class="contact-card"><div class="contact-name">Info Tol</div><div class="contact-num">14080</div></div>', unsafe_allow_html=True)
+
+with bawah_kanan:
+    puncak_banding_text = ""
+    if p_banding:
+        df_b = df_plot[df_plot["Periode"] == p_banding]
+        if not df_b.empty:
+            pb_row = df_b.sort_values("Total", ascending=False).head(1)
+            pb_h = format_h(int(pb_row["H"].values[0]))
+            puncak_banding_text = f" Pada Nataru sebelumnya ({p_banding}), puncak terjadi di <b>{pb_h}</b>."
+
+    st.markdown(f"""
+    <div class="insight-box">
+        <div style="font-size:11.5px;font-weight:800;color:#041c54;margin-bottom:2px;">TIPS PERJALANAN</div>
+        <ul style="margin:0;padding-left:16px;line-height:1.35;font-size:11px;color:#1e293b;">
+            <li>Titik terpadat periode <b>{p_utama}</b>: <b>{top_loc_name}</b> ({fmt_id(top_loc_val)} {satuan.lower()}).</li>
+            <li>Puncak tertinggi terjadi pada <b>{puncak_h}</b>.{puncak_banding_text} Pertimbangkan berangkat di luar hari puncak.</li>
+        </ul>
+    </div>
+    """, unsafe_allow_html=True)
