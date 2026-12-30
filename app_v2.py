@@ -594,45 +594,32 @@ with b1:
             f'<table class="tbl-th tbl-bd"><tbody>{rows_g1}</tbody></table>'
             '</div>'
         )
-
-    st.markdown(f"""
-    <div class="panel">
-        <div class="panel-hdr">RINGKASAN {p_utama}</div>
-        <div class="panel-body">
-            <div class="kpi-row">
-                <div class="kpi-mini">
-                    <div class="kpi-lbl">Total {satuan}</div>
-                    <div class="kpi-val">{fmt_id(tot_utama)}</div>
-                    {badge_html}
-                </div>
-                <div class="kpi-mini">
-                    <div class="kpi-lbl">Rata2/Hari • {puncak_h}</div>
-                    <div class="kpi-val">{fmt_id(avg_utama)}</div>
-                    <span class="bdg-nt">Puncak {fmt_id(puncak_val)}</span>
+    else:
+        bottom_b1_html = """
+        <div class="panel" style="margin-bottom:0;">
+            <div class="panel-hdr">INFO & FASILITAS TOL SIBANCEH</div>
+            <div class="panel-body" style="padding:8px 9px;">
+                <div class="ct-grid-4">
+                    <div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">
+                        <div class="ct-name">Rest Area</div>
+                        <div class="ct-num" style="font-size:12px;">KM 54 (A & B)</div>
+                    </div>
+                    <div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">
+                        <div class="ct-name">Batas Kecepatan</div>
+                        <div class="ct-num" style="font-size:12px;">60–100 km/j</div>
+                    </div>
+                    <div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">
+                        <div class="ct-name">Pembayaran</div>
+                        <div class="ct-num" style="font-size:12px;">Non-Tunai (E-Toll)</div>
+                    </div>
+                    <div class="ct-box" style="padding:10px 6px;border-top:3px solid #041c54;">
+                        <div class="ct-name">Derek / Layanan</div>
+                        <div class="ct-num" style="font-size:12px;">14080 / 24 Jam</div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="panel">
-        <div class="panel-hdr">TOTAL TAHUNAN (3 PERIODE)</div>
-        <table class="tbl-th">{rows_th}</table>
-    </div>
-
-    <div class="panel">
-        <div class="panel-hdr">LAYANAN DARURAT & INFO</div>
-        <div class="panel-body" style="padding:7px 8px;">
-            <div class="ct-grid-4">
-                <div class="ct-box"><div class="ct-name">Darurat</div><div class="ct-num">112</div></div>
-                <div class="ct-box"><div class="ct-name">Polisi</div><div class="ct-num">110</div></div>
-                <div class="ct-box"><div class="ct-name">Basarnas</div><div class="ct-num">115</div></div>
-                <div class="ct-box"><div class="ct-name">Info Tol</div><div class="ct-num">14080</div></div>
-            </div>
-        </div>
-    </div>
-
-    {bottom_b1_html}
-    """, unsafe_allow_html=True)
+        """
 
 # ------------------------------------------
 # BLOK 2 (TENGAH) — STATUS RINGKAS + KALENDER RAPI + GRAFIK TANGGAL
