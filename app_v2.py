@@ -491,34 +491,40 @@ public_cfg = load_public_config()
 if "admin_logged_in" not in st.session_state:
     st.session_state["admin_logged_in"] = False
 
-# Cek apakah URL dibuka dengan ?admin=1
-is_admin_mode = (str(st.query_params.get("admin", "")) == "1") or st.session_state["admin_logged_in"]
+is_admin_url = (str(st.query_params.get("admin", "")) == "1") or st.session_state["admin_logged_in"]
 
-if is_admin_mode:
-    with st.sidebar:
-        st.markdown("### Tentang Dashboard")
-        st.caption("Data tersinkronisasi otomatis setiap 15 menit langsung dari Google Sheets Dishub Aceh.")
-        if st.button("Refresh Data Sekarang", use_container_width=True):
-            st.cache_data.clear()
-            st.rerun()
-
-        st.divider()
-        st.markdown("### 🔐 Mode Admin")
+if is_admin_url:
+    with st.expander("🔐 PANEL ADMIN (Klik untuk buka/tutup)", expanded=True):
         if not st.session_state["admin_logged_in"]:
-            admin_pw_input = st.text_input("Password Admin", type="password", placeholder="Masukkan password...")
-            if st.button("Login Admin", use_container_width=True):
-                real_pw = st.secrets.get("admin_password", "admin123")
-                if admin_pw_input == real_pw:
-                    st.session_state["admin_logged_in"] = True
-                    st.rerun()
-                else:
-                    st.error("Password salah.")
+            c_pw, c_btn = st.columns([3, 1])
+            with c_pw:
+                admin_pw_input = st.text_input(
+                    "Password Admin",
+                    type="password",
+                    placeholder="Masukkan password admin...",
+                    label_visibility="collapsed",
+                )
+            with c_btn:
+                if st.button("Login Admin", type="primary", use_container_width=True):
+                    real_pw = st.secrets.get("admin_password", "admin123")
+                    if admin_pw_input == real_pw:
+                        st.session_state["admin_logged_in"] = True
+                        st.rerun()
+                    else:
+                        st.error("Password salah.")
         else:
-            st.success("Login sebagai Admin aktif")
-            if st.button("Logout Admin", use_container_width=True):
-                st.session_state["admin_logged_in"] = False
-                st.query_params.clear()
-                st.rerun()
+            c_info, c_ref, c_out = st.columns([3, 1, 1])
+            with c_info:
+                st.success("Login Admin aktif — atur filter di bawah ini.")
+            with c_ref:
+                if st.button("Refresh Data", use_container_width=True):
+                    st.cache_data.clear()
+                    st.rerun()
+            with c_out:
+                if st.button("Logout", use_container_width=True):
+                    st.session_state["admin_logged_in"] = False
+                    st.query_params.clear()
+                    st.rerun()
 
 # ==========================================
 # 4. HEADER FULL WIDTH & PILIH MODA
@@ -551,7 +557,7 @@ else:
 tab_publik_aktif = public_cfg["selected_tabs"].get(mode_key, "")
 
 # ==========================================
-# PANEL KONTROL FILTER ADMIN (DI SIDEBAR)
+# PANEL KONTROL FILTER ADMIN (TANPA SIDEBAR)
 # ==========================================
 h_start = int(public_cfg.get("h_start", -7))
 h_end = int(public_cfg.get("h_end", 12))
@@ -560,31 +566,88 @@ sel_locs_cfg = list(public_cfg["selected_locs"].get(mode_key, []))
 announcement_txt = public_cfg.get("announcement", "")
 tab_terpilih = tab_publik_aktif
 
+# Filter awal yang hanya butuh daftar tab sheet
 if st.session_state["admin_logged_in"]:
-    with st.sidebar:
-        st.divider()
-        st.markdown("### ⚙️ Filter Admin")
-        opsi_h = list(range(-7, 13))
-        h_label_map = {h: f"{h_to_tgl(h)} ({format_h(h)})" for h in opsi_h}
+    admin_filter_box = st.expander("⚙️ FILTER ADMIN (Klik untuk buka/tutup)", expanded=True)
+    with admin_filter_box:
+        f_col1, f_col2 = st.columns([2, 1])
+        with f_col1:
+            opsi_h = list(range(-7, 13))
+            h_label_map = {h: f"{h_to_tgl(h)} ({format_h(h)})" for h in opsi_h}
+            h_start, h_end = st.select_slider(
+                "Rentang Hari (Kalender):",
+                options=opsi_h,
+                value=(max(-7, min(12, h_start)), max(-7, min(12, h_end))),
+                format_func=lambda x: h_label_map[x],
+            )
+        with f_col2:
+            daftar_tab = list_sheet_tabs(sheet_id_aktif)
+            tab_options = ["(Default)"] + daftar_tab
+            idx_tab = tab_options.index(tab_publik_aktif) if tab_publik_aktif in tab_options else 0
+            pilihan_tab_ui = st.selectbox(
+                f"Tab Sheet ({mode_key.upper()}):",
+                options=tab_options,
+                index=idx_tab,
+            )
+            tab_terpilih = "" if pilihan_tab_ui == "(Default)" else pilihan_tab_ui
 
-        # Filter Rentang Tanggal (efek buram di kalender)
-        h_start, h_end = st.select_slider(
-            "Rentang Hari (Kalender):",
-            options=opsi_h,
-            value=(max(-7, min(12, h_start)), max(-7, min(12, h_end))),
-            format_func=lambda x: h_label_map[x],
+# BACA DATA MENTAH SESUAI TAB TERPILIH
+if mode_key == "darat":
+    df_raw, last_dt = process_darat(tab_terpilih)
+    semua_lokasi = sorted(df_raw["Lokasi Terminal"].astype(str).unique().tolist()) if not df_raw.empty else []
+elif mode_key == "laut":
+    df_raw, last_dt = process_laut(tab_terpilih)
+    semua_lokasi = sorted(df_raw["NAMA KAPAL"].astype(str).unique().tolist()) if not df_raw.empty else []
+else:
+    df_raw, gerbang_cols, last_dt = process_tol(tab_terpilih)
+    semua_lokasi = sorted(gerbang_cols)
+
+semua_periode = sorted(df_raw["Periode"].unique().tolist(), reverse=True) if not df_raw.empty else []
+
+# Lanjutan kontrol Admin (masuk ke dalam kotak expander yang sama)
+if st.session_state["admin_logged_in"]:
+    with admin_filter_box:
+        f_col3, f_col4 = st.columns(2)
+        with f_col3:
+            default_per_ui = [p for p in sel_periodes_cfg if p in semua_periode] or semua_periode[:3]
+            sel_periodes_cfg = st.multiselect(
+                "Filter Tahun / Periode:",
+                options=semua_periode,
+                default=default_per_ui,
+            )
+        with f_col4:
+            default_loc_ui = [l for l in sel_locs_cfg if l in semua_lokasi]
+            sel_locs_cfg = st.multiselect(
+                f"Filter {loc_col} (kosong = semua):",
+                options=semua_lokasi,
+                default=default_loc_ui,
+            )
+
+        announcement_txt = st.text_input(
+            "Pengumuman / Info Header (opsional):",
+            value=announcement_txt,
+            placeholder="Contoh: Penyeberangan normal, cuaca cerah",
         )
 
-        # Filter Sumber Tab/Sheet per Moda
-        daftar_tab = list_sheet_tabs(sheet_id_aktif)
-        tab_options = ["(Default)"] + daftar_tab
-        idx_tab = tab_options.index(tab_publik_aktif) if tab_publik_aktif in tab_options else 0
-        pilihan_tab_ui = st.selectbox(
-            f"Tab Sheet ({mode_key.upper()}):",
-            options=tab_options,
-            index=idx_tab,
-        )
-        tab_terpilih = "" if pilihan_tab_ui == "(Default)" else pilihan_tab_ui
+        col_pub, col_rst, col_dl = st.columns([1.2, 1.2, 1.6])
+        with col_pub:
+            if st.button("✅ Terapkan Publik", type="primary", use_container_width=True):
+                new_cfg = load_public_config()
+                new_cfg["h_start"] = int(h_start)
+                new_cfg["h_end"] = int(h_end)
+                new_cfg["selected_periodes"] = list(sel_periodes_cfg)
+                new_cfg["selected_tabs"][mode_key] = tab_terpilih
+                new_cfg["selected_locs"][mode_key] = list(sel_locs_cfg)
+                new_cfg["announcement"] = announcement_txt.strip()
+                save_public_config(new_cfg)
+                st.toast("Filter berhasil diterapkan ke Dashboard Publik!", icon="✅")
+                st.rerun()
+
+        with col_rst:
+            if st.button("↩️ Reset Utama", use_container_width=True):
+                reset_public_config()
+                st.toast("Dashboard dikembalikan ke kondisi utama (default)!", icon="↩️")
+                st.rerun()
 
 # BACA DATA MENTAH SESUAI TAB TERPILIH
 if mode_key == "darat":
@@ -689,7 +752,7 @@ df_all = df_all_full[df_all_full["H"].between(h_start, h_end)].copy()
 
 # Tombol Download CSV untuk Admin
 if st.session_state["admin_logged_in"]:
-    with st.sidebar:
+    with col_dl:
         csv_data = df_loc_base.to_csv(index=False).encode("utf-8")
         st.download_button(
             label="📥 Download Data Terfilter (CSV)",
