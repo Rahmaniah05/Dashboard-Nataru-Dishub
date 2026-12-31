@@ -280,7 +280,7 @@ st.markdown("""
     /* JARAK OTOMATIS ANTAR BLOK SAAT DIBUKA DI HP / LAYAR KECIL */
     @media (max-width: 768px) {
         div[data-testid="column"] {
-            margin-bottom: 20px !important;
+            margin-bottom: 24px !important;
         }
         .status-box {
             margin-top: 6px !important;
