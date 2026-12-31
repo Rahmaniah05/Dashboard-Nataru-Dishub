@@ -1110,12 +1110,14 @@ with b2:
         hovermode="x unified",
         plot_bgcolor="white",
         paper_bgcolor="white",
-        margin=dict(l=42, r=14, t=22, b=36),
+        margin=dict(l=42, r=14, t=22, b=46),   
         height=284,
         xaxis=dict(
-            automargin=False,
-            tickangle=-25,
-            tickfont=dict(size=9.5),
+            automargin=True,
+            tickmode="auto",
+            nticks=8,                         
+            tickangle=-45,
+            tickfont=dict(size=9),
             fixedrange=True,
         ),
         yaxis=dict(
