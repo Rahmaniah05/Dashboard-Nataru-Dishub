@@ -233,22 +233,36 @@ st.markdown("""
     [data-testid="stAppViewContainer"] > .main { transition: none !important; }
     div[data-stale="true"] { opacity: 1 !important; transition: none !important; }
 
-    /* RAPIKAN TOMBOL KALENDER */
-    button[kind="secondary"], button[kind="primary"] {
-        padding: 3px 1px !important;
-        min-height: 36px !important;
+    /* RAPIKAN TOMBOL KALENDER (2 BARIS, TIDAK TERPOTONG) */
+    div[data-testid="stButton"] {
+        margin-bottom: -8px !important;
+    }
+    div[data-testid="stButton"] > button[kind="secondary"],
+    div[data-testid="stButton"] > button[kind="primary"] {
+        padding: 4px 1px !important;
+        min-height: 40px !important;
+        height: auto !important;
         border-radius: 6px !important;
         line-height: 1.15 !important;
+        box-shadow: none !important;
+        width: 100% !important;
+    }
+    div[data-testid="stButton"] > button p {
         font-size: 9.5px !important;
         font-weight: 800 !important;
-        box-shadow: none !important;
+        white-space: pre-line !important;
+        text-align: center !important;
+        line-height: 1.25 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
     }
-    button[kind="secondary"] {
+    div[data-testid="stButton"] > button[kind="secondary"] {
         background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
+        border: 1px solid #cbd5e1 !important;
         color: #041c54 !important;
     }
-    button[kind="primary"] {
+    div[data-testid="stButton"] > button[kind="primary"] {
         background: #fffbeb !important;
         border: 2px solid #d4af37 !important;
         color: #041c54 !important;
