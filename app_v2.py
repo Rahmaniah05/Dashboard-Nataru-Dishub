@@ -123,7 +123,7 @@ st.markdown("""
         text-transform: uppercase; padding: 6px 10px;
         border-bottom: 1.5px solid #e2e8f0; text-align: left;
     }
-    .tbl-th td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
+    .tbl-th td { padding: 4.5px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
     .tbl-th tr:last-child td { border-bottom: none; }
     .tbl-th .aktif { background: #fffbeb; font-weight: 800; }
 
@@ -633,7 +633,7 @@ with b1:
 
     <div class="panel">
         <div class="panel-hdr">TOTAL TAHUNAN (3 PERIODE)</div>
-        <table class="tbl-th">{rows_th}</table>
+        <table class="tbl-th" style="margin-bottom:0;">{rows_th}</table>
     </div>
 
     <div class="panel">
