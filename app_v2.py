@@ -233,51 +233,6 @@ st.markdown("""
     /* HILANGKAN EFEK PUDAR/KEDIP SAAT INTERAKSI */
     [data-testid="stAppViewContainer"] > .main { transition: none !important; }
     div[data-stale="true"] { opacity: 1 !important; transition: none !important; }
-
-    /* HAPUS PADDING KOTAK KALENDER */
-    div[data-testid="stVerticalBlockBorderWrapper"],
-    div[data-testid="stVerticalBlockBorderWrapper"] > div {
-        padding: 0 !important;
-        background: #ffffff !important;
-        border-color: #cbd5e1 !important;
-        border-radius: 9px !important;
-        overflow: hidden !important;
-    }
-
-    /* RAPATKAN JARAK ANTAR 10 KOLOM KALENDER */
-    div[data-testid="stHorizontalBlock"]:has(.stButton) {
-        gap: 4px !important;
-        padding: 0 8px 6px 8px !important;
-    }
-
-    /* PAKSA TOMBOL KALENDER 2 BARIS PENUH & BEBAS TITIK-TITIK */
-    .stButton > button {
-        width: 100% !important;
-        min-width: 0 !important;
-        height: auto !important;
-        min-height: 38px !important;
-        padding: 4px 0px !important;
-        border-radius: 6px !important;
-        background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
-        color: #041c54 !important;
-        box-shadow: none !important;
-    }
-    .stButton > button[kind="primary"] {
-        background: #fffbeb !important;
-        border: 2px solid #d4af37 !important;
-    }
-    .stButton > button p {
-        font-size: 9px !important;
-        font-weight: 800 !important;
-        white-space: pre-line !important;
-        line-height: 1.2 !important;
-        text-align: center !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -356,7 +311,7 @@ def get_cuaca_laut(lat=5.593, lon=95.302):
     return hasil
 
 # ==========================================
-# 3. KONEKSI GOOGLE SHEETS (AUTO-UPDATE 30 DETIK)
+# 3. KONEKSI GOOGLE SHEETS (CACHE 15 MENIT)
 # ==========================================
 @st.cache_resource
 def get_gspread_client():
@@ -484,7 +439,7 @@ def process_tol():
 
 with st.sidebar:
     st.markdown("### Tentang Dashboard")
-    st.caption("Data tersinkronisasi otomatis setiap 30 detik langsung dari Google Sheets Dishub Aceh.")
+    st.caption("Data tersinkronisasi otomatis setiap 15 menit langsung dari Google Sheets Dishub Aceh.")
     if st.button("Refresh Data Sekarang"):
         st.cache_data.clear()
         st.rerun()
@@ -657,7 +612,7 @@ with b1:
             '</div>'
             '</div>'
         )
-        
+
     st.markdown(f"""
     <div class="panel">
         <div class="panel-hdr">RINGKASAN {p_utama}</div>
@@ -705,9 +660,8 @@ with b1:
 # ------------------------------------------
 with b2:
     # BACA TANGGAL YANG SEDANG DIKLIK (DARI QUERY PARAM)
-    if "sel_h" not in st.session_state:
-        st.session_state["sel_h"] = None
-    sel_h = st.session_state["sel_h"]
+    sel_h_param = st.query_params.get("tgl", None)
+    sel_h = int(sel_h_param) if (sel_h_param is not None and sel_h_param.lstrip("-").isdigit()) else None
 
     # TENTUKAN HARI YANG DITAMPILKAN DI KARTU STATUS TERKINI
     if sel_h is not None and -7 <= sel_h <= 12:
@@ -721,7 +675,7 @@ with b2:
         h_int_show = None
         is_filtered = False
 
-    # STATUS TERKINI 
+    # STATUS TERKINI
     if h_int_show is not None:
         h_show = format_h(h_int_show)
         tgl_show = h_to_tgl(h_int_show)
@@ -752,8 +706,8 @@ with b2:
             f'</div>',
             unsafe_allow_html=True,
         )
-        
-    # KALENDER KEPADATAN
+
+    # KALENDER KEPADATAN (DESAIN AWAL — RAPI, BERWARNA, 1 KOTAK PUTIH)
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
@@ -766,47 +720,59 @@ with b2:
     else:
         legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
 
-    with st.container(border=True):
-        st.markdown(
-            '<div class="panel-hdr" style="border-radius:0;margin:0;">KALENDER KEPADATAN</div>'
-            '<div style="padding:8px 10px 4px 10px;">'
-            f'<div class="kal-legend" style="margin-bottom:2px;padding-bottom:6px;">{legend_html}</div>'
-            '</div>',
-            unsafe_allow_html=True,
+    hari_ini = pd.Timestamp.now().normalize()
+    _, h_hari_ini = assign_nataru_label(hari_ini)
+
+    items_html = ""
+    for h in range(-7, 13):
+        tgl_num = h_to_tgl(h, short=False)
+        tgl_full = h_to_tgl(h, short=True)
+        lbl_h = format_h(h)
+        val = h_val_map.get(h)
+        is_today = (h == h_hari_ini)
+        is_sel = (h == sel_h)
+
+        if val is None:
+            chip_bg, chip_col = "#f1f5f9", "#64748b"
+            tip = f"{tgl_full} ({lbl_h}): Belum ada data"
+        elif avg_utama > 0 and (val / avg_utama) >= 1.2:
+            chip_bg, chip_col = "#fee2e2", "#991b1b"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Padat"
+        elif avg_utama > 0 and (val / avg_utama) >= 0.85:
+            chip_bg, chip_col = "#fef3c7", "#92400e"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Sedang"
+        else:
+            chip_bg, chip_col = "#dcfce7", "#166534"
+            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Lancar"
+
+        if is_sel:
+            box_style = "border:2px solid #d4af37;background:#fffbeb;"
+        elif is_today:
+            box_style = "border:2px solid #041c54;background:#eff6ff;"
+        else:
+            box_style = "border:1px solid #f1f5f9;background:#fff;"
+
+        href = f"?tgl={h}" if not is_sel else "?"
+        items_html += (
+            f'<a href="{href}" target="_self" title="{tip}" '
+            f'style="text-decoration:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
+            f'padding:3px 1px;border-radius:6px;{box_style}">'
+            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num}</span>'
+            f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
+            f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
+            f'</a>'
         )
 
-        daftar_h = list(range(-7, 13))
-        for baris_h in [daftar_h[:10], daftar_h[10:20]]:
-            cols_kal = st.columns(10, gap="small")
-            for i, h in enumerate(baris_h):
-                tgl_num = h_to_tgl(h, short=False)
-                tgl_full = h_to_tgl(h, short=True)
-                lbl_h = format_h(h)
-                val = h_val_map.get(h)
-                is_sel = (h == sel_h)
+    st.markdown(
+        '<div class="panel" style="margin-bottom:4px;">'
+        '<div class="panel-hdr">KALENDER KEPADATAN</div>'
+        '<div class="panel-body">'
+        f'<div class="kal-legend">{legend_html}</div>'
+        f'<div class="kal-grid">{items_html}</div>'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
 
-                if val is None:
-                    status_txt = "Belum ada data"
-                elif avg_utama > 0 and (val / avg_utama) >= 1.2:
-                    status_txt = f"{fmt_id(val)} {satuan.lower()} • Padat"
-                elif avg_utama > 0 and (val / avg_utama) >= 0.85:
-                    status_txt = f"{fmt_id(val)} {satuan.lower()} • Sedang"
-                else:
-                    status_txt = f"{fmt_id(val)} {satuan.lower()} • Lancar"
-
-                tip = f"{tgl_full} ({lbl_h}): {status_txt}"
-
-                with cols_kal[i]:
-                    if st.button(
-                        f"{tgl_num}\n{lbl_h}",
-                        key=f"kal_{mode_key}_{h}",
-                        help=tip,
-                        type="primary" if is_sel else "secondary",
-                        use_container_width=True,
-                    ):
-                        st.session_state["sel_h"] = None if is_sel else h
-                        st.rerun()
-                    
     # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
     st.markdown(f'<div class="chart-hdr">PERBANDINGAN {label_judul_tren} HARIAN</div>', unsafe_allow_html=True)
@@ -836,8 +802,8 @@ with b2:
         hovermode="x unified",
         plot_bgcolor="white",
         paper_bgcolor="white",
-        margin=dict(l=42, r=14, t=22, b=36),   # <--- Hapus ruang kosong kiri & bawah berlebih
-        height=284,                             # <--- Naikkan dikit dari 245 ke ~272 biar sejajar Blok 1
+        margin=dict(l=42, r=14, t=22, b=36),
+        height=284,
         xaxis=dict(
             automargin=False,
             tickangle=-25,
@@ -859,6 +825,7 @@ with b2:
         ),
     )
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False, "scrollZoom": False})
+
     # TIPS & PANDUAN PERJALANAN (DI BAWAH GRAFIK PERBANDINGAN)
     tips_items = (
         f'<li>Lokasi terpadat saat ini berada di <b>{top_loc_name}</b> dengan total <b>{fmt_id(top_loc_val)} {satuan.lower()}</b>.</li>'
@@ -871,7 +838,7 @@ with b2:
         <ul>{tips_items}</ul>
     </div>
     """, unsafe_allow_html=True)
-    
+
 # ------------------------------------------
 # BLOK 3 (KANAN)
 # ------------------------------------------
@@ -904,8 +871,8 @@ with b3:
             hovermode="y unified",
             plot_bgcolor="white",
             paper_bgcolor="white",
-            margin=dict(l=8, r=10, t=10, b=32),   # <--- Rapetin dikit atas & bawahnya
-            height=290,                            # <--- Turunkan dari 310 ke 290 (atau 285)
+            margin=dict(l=8, r=10, t=10, b=32),
+            height=290,
             legend=dict(orientation="h", yanchor="top", y=-0.10, xanchor="center", x=0.5, title="", font=dict(size=9.5, color="#041c54")),
             xaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=9, color="#041c54")),
             yaxis=dict(title="", fixedrange=True, automargin=True, dtick=1, tickfont=dict(size=10, color="#041c54")),
@@ -925,7 +892,7 @@ with b3:
             plot_bgcolor="white",
             paper_bgcolor="white",
             margin=dict(l=8, r=10, t=26, b=22),
-            height=271,   # <--- UBAH INI dari height=195 menjadi height=290
+            height=271,
             legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="center", x=0.5, title="", font=dict(size=9.5)),
             xaxis=dict(title="", fixedrange=True, tickfont=dict(size=9.5, color="#041c54")),
             yaxis=dict(title="", fixedrange=True, gridcolor="#f1f5f9", tickformat=",.0f", separatethousands=True, tickfont=dict(size=9, color="#041c54")),
