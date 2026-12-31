@@ -233,29 +233,34 @@ st.markdown("""
     [data-testid="stAppViewContainer"] > .main { transition: none !important; }
     div[data-stale="true"] { opacity: 1 !important; transition: none !important; }
 
-    /* RAPIKAN TOMBOL KALENDER (2 BARIS, TIDAK TERPOTONG) */
+    /* RAPIKAN TOMBOL KALENDER */
     div[data-testid="stButton"] {
         margin-bottom: -8px !important;
     }
     div[data-testid="stButton"] > button[kind="secondary"],
     div[data-testid="stButton"] > button[kind="primary"] {
-        padding: 4px 1px !important;
-        min-height: 40px !important;
+        padding: 4px 0px !important;
+        min-height: 42px !important;
         height: auto !important;
         border-radius: 6px !important;
-        line-height: 1.15 !important;
         box-shadow: none !important;
         width: 100% !important;
+        min-width: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
+    div[data-testid="stButton"] > button div,
     div[data-testid="stButton"] > button p {
-        font-size: 9.5px !important;
+        font-size: 9px !important;
         font-weight: 800 !important;
         white-space: pre-line !important;
         text-align: center !important;
-        line-height: 1.25 !important;
+        line-height: 1.2 !important;
         margin: 0 !important;
+        padding: 0 !important;
         overflow: visible !important;
-        text-overflow: unset !important;
+        text-overflow: clip !important;
     }
     div[data-testid="stButton"] > button[kind="secondary"] {
         background: #ffffff !important;
