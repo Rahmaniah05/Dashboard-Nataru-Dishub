@@ -140,24 +140,24 @@ st.markdown("""
     .ct-name { font-size: 8px; font-weight: 700; color: #64748b; text-transform: uppercase; }
     .ct-num { font-size: 13.5px; font-weight: 800; color: #041c54; line-height: 1.2; margin-top: 2px; }
 
-    /* CUACA LAUT 3 KOLOM (LEBIH LEGA KE BAWAH) */
+    /* CUACA LAUT 3 KOLOM */
     .wx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .wx-card {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         border-top: 3px solid #041c54;
         border-radius: 8px;
-        padding: 10px 6px;            /* <--- Turunkan dari 18px ke 10px */
+        padding: 10px 6px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        min-height: 122px;            /* <--- Turunkan dari 155px ke 122px */
+        min-height: 122px;
     }
     .wx-day { font-size: 9.5px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }
     .wx-cond { font-size: 12px; font-weight: 800; color: #041c54; margin: 2px 0 6px 0; }
     .wx-meta { font-size: 9.5px; color: #475569; line-height: 1.35; }
 
-    /* TABEL BERANGKAT & DATANG (LEGA KE BAWAH) */
+    /* TABEL BERANGKAT & DATANG */
     .tbl-bd td { padding: 7px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; font-size: 11px; }
     .tbl-bd tr:last-child td { border-bottom: none; }
 
@@ -170,7 +170,7 @@ st.markdown("""
     }
     .kal-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 
-    /* KARTU STATUS TERKINI (RINGKAS + JARAK KE KALENDER) */
+    /* KARTU STATUS TERKINI */
     .status-box {
         border-radius: 9px;
         padding: 10px 14px;
@@ -194,7 +194,7 @@ st.markdown("""
         font-weight: 800;
         letter-spacing: 0.4px;
         text-transform: uppercase;
-        padding: 10px 14px;        /* <--- Naikkan dari 7px ke 10px/11px */
+        padding: 10px 14px;
         border-bottom: 2.5px solid #d4af37;
         border-radius: 9px 9px 0 0;
         margin-top: 8px;
@@ -204,7 +204,7 @@ st.markdown("""
         box-sizing: border-box;
     }
 
-    /* TIPS DI BAWAH GRAFIK PERBANDINGAN (BLOK 2) */
+    /* TIPS DI BAWAH GRAFIK PERBANDINGAN */
     .tips-box {
         background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
         border: 1px solid #cbd5e1;
@@ -221,7 +221,7 @@ st.markdown("""
     .tips-box ul { margin: 4px 0 0 0; padding-left: 16px; }
     .tips-box li { margin-bottom: 3px; }
     .tips-box li:last-child { margin-bottom: 0; }
-    
+
     /* SEMBUNYIKAN TOMBOL "MANAGE APP" BAWAAN STREAMLIT CLOUD */
     [data-testid="manage-app-button"],
     .stDeployButton,
@@ -229,55 +229,40 @@ st.markdown("""
         display: none !important;
         visibility: hidden !important;
     }
+
     /* HILANGKAN EFEK PUDAR/KEDIP SAAT INTERAKSI */
     [data-testid="stAppViewContainer"] > .main { transition: none !important; }
     div[data-stale="true"] { opacity: 1 !important; transition: none !important; }
 
-   /* HILANGKAN EFEK PUDAR/KEDIP SAAT INTERAKSI */
-    [data-testid="stAppViewContainer"] > .main { transition: none !important; }
-    div[data-stale="true"] { opacity: 1 !important; transition: none !important; }
-
-    /* PANEL PUTIH KALENDER (SEPERTI DESAIN AWAL) */
+    /* PANEL PUTIH KALENDER (NEMPEL PENUH) */
     div[data-testid="stVerticalBlockBorderWrapper"] {
         background: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
         border-radius: 9px !important;
-        padding: 0 0 8px 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
         box-shadow: 0 2px 6px rgba(4, 28, 84, 0.05) !important;
-        gap: 0.25rem !important;
+        gap: 0 !important;
     }
-
-    /* TOMBOL KALENDER: PAKSA 2 BARIS & TANPA TITIK-TITIK */
+    div[data-testid="stVerticalBlockBorderWrapper"] > div {
+        padding: 0 0 8px 0 !important;
+        gap: 4px !important;
+        background: #ffffff !important;
+    }
     div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"] {
         gap: 4px !important;
         padding: 0 10px !important;
     }
-    div[data-testid="stVerticalBlockBorderWrapper"] button,
-    button[data-testid="stBaseButton-secondary"],
-    button[data-testid="stBaseButton-primary"] {
-        padding: 3px 0px !important;
-        min-height: 36px !important;
-        height: 36px !important;
+
+    /* TOMBOL KALENDER: 2 BARIS RAPI, TINGGI OTOMATIS, TANPA TITIK-TITIK */
+    div[data-testid="stVerticalBlockBorderWrapper"] button {
+        height: auto !important;
+        min-height: 40px !important;
+        padding: 4px 2px !important;
+        border-radius: 6px !important;
         width: 100% !important;
         min-width: 0 !important;
-        border-radius: 6px !important;
         box-shadow: none !important;
-    }
-    div[data-testid="stVerticalBlockBorderWrapper"] button div,
-    div[data-testid="stVerticalBlockBorderWrapper"] button p,
-    button[data-testid="stBaseButton-secondary"] p,
-    button[data-testid="stBaseButton-primary"] p {
-        font-size: 9px !important;
-        font-weight: 800 !important;
-        white-space: pre-line !important;
-        line-height: 1.15 !important;
-        text-align: center !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-    }
-    div[data-testid="stVerticalBlockBorderWrapper"] button[data-testid="stBaseButton-secondary"] {
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
         color: #041c54 !important;
@@ -286,19 +271,18 @@ st.markdown("""
         background: #fffbeb !important;
         border: 2px solid #d4af37 !important;
         color: #041c54 !important;
-    } 
-    /* HAPUS PADDING LUAR KOTAK KALENDER (BIAR HEADER BIRU NEMPEL PENUH) */
-    div[data-testid="stVerticalBlockBorderWrapper"] > div {
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"] button p {
+        font-size: 9.5px !important;
+        font-weight: 800 !important;
+        white-space: pre-line !important;
+        line-height: 1.25 !important;
+        text-align: center !important;
+        margin: 0 !important;
         padding: 0 !important;
-        background: #ffffff !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
     }
-    div[data-testid="stVerticalBlockBorderWrapper"] button[data-testid="stBaseButton-secondary"],
-    div[data-testid="stVerticalBlockBorderWrapper"] button[data-testid="stBaseButton-primary"] {
-        min-height: 38px !important;
-        height: 38px !important;
-        padding: 2px 0 !important;
-    }
-    
 </style>
 """, unsafe_allow_html=True)
 
