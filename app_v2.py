@@ -637,11 +637,6 @@ with b1:
     </div>
 
     <div class="panel">
-        <div class="panel-hdr">TOTAL TAHUNAN (3 PERIODE)</div>
-        <table class="tbl-th">{rows_th}</table>
-    </div>
-
-    <div class="panel">
         <div class="panel-hdr">LAYANAN DARURAT & INFO</div>
         <div class="panel-body" style="padding:7px 8px;">
             <div class="ct-grid-4">
