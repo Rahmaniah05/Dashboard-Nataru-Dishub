@@ -485,7 +485,7 @@ hdr_slot.markdown(f"""
 <div class="hdr-wrap">
     {img_kiri}
     <div class="hdr-center">
-        <div class="hdr-title">Informasi Arus Libur Tahun Baru {p_utama}</div>
+        <div class="hdr-title">Informasi Arus Libur Tahun Baru {daftar_periode[0] if daftar_periode else ''}</div>
         <div class="hdr-sub">Dishub Aceh • <span style="color:#f3d57a;font-weight:700;">Update: {last_str}</span></div>
     </div>
     {img_kanan}
