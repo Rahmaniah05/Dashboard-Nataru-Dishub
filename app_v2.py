@@ -233,40 +233,60 @@ st.markdown("""
     [data-testid="stAppViewContainer"] > .main { transition: none !important; }
     div[data-stale="true"] { opacity: 1 !important; transition: none !important; }
 
-    /* TOMBOL KALENDER: RINGKAS, 2 BARIS PENUH, BEBAS TITIK-TITIK */
-    div[data-testid="stButton"] { margin-bottom: -10px !important; }
-    div[data-testid="stButton"] > button[kind="secondary"],
-    div[data-testid="stButton"] > button[kind="primary"] {
+   /* HILANGKAN EFEK PUDAR/KEDIP SAAT INTERAKSI */
+    [data-testid="stAppViewContainer"] > .main { transition: none !important; }
+    div[data-stale="true"] { opacity: 1 !important; transition: none !important; }
+
+    /* PANEL PUTIH KALENDER (SEPERTI DESAIN AWAL) */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 9px !important;
+        padding: 0 0 8px 0 !important;
+        box-shadow: 0 2px 6px rgba(4, 28, 84, 0.05) !important;
+        gap: 0.25rem !important;
+    }
+
+    /* TOMBOL KALENDER: PAKSA 2 BARIS & TANPA TITIK-TITIK */
+    div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"] {
+        gap: 4px !important;
+        padding: 0 10px !important;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"] button,
+    button[data-testid="stBaseButton-secondary"],
+    button[data-testid="stBaseButton-primary"] {
         padding: 3px 0px !important;
         min-height: 36px !important;
         height: 36px !important;
-        border-radius: 6px !important;
-        box-shadow: none !important;
         width: 100% !important;
         min-width: 0 !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
     }
-    div[data-testid="stButton"] > button > div,
-    div[data-testid="stButton"] > button > div > p {
+    div[data-testid="stVerticalBlockBorderWrapper"] button div,
+    div[data-testid="stVerticalBlockBorderWrapper"] button p,
+    button[data-testid="stBaseButton-secondary"] p,
+    button[data-testid="stBaseButton-primary"] p {
         font-size: 9px !important;
         font-weight: 800 !important;
         white-space: pre-line !important;
-        text-align: center !important;
         line-height: 1.15 !important;
+        text-align: center !important;
         margin: 0 !important;
         padding: 0 !important;
         overflow: visible !important;
         text-overflow: clip !important;
     }
-    div[data-testid="stButton"] > button[kind="secondary"] {
+    div[data-testid="stVerticalBlockBorderWrapper"] button[data-testid="stBaseButton-secondary"] {
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
         color: #041c54 !important;
     }
-    div[data-testid="stButton"] > button[kind="primary"] {
+    div[data-testid="stVerticalBlockBorderWrapper"] button[data-testid="stBaseButton-primary"] {
         background: #fffbeb !important;
         border: 2px solid #d4af37 !important;
         color: #041c54 !important;
-    }
+    } 
     
 </style>
 """, unsafe_allow_html=True)
@@ -743,7 +763,7 @@ with b2:
             unsafe_allow_html=True,
         )
         
-    # KALENDER KEPADATAN 
+    # KALENDER KEPADATAN
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
@@ -756,89 +776,46 @@ with b2:
     else:
         legend_html = "Hijau: Lancar | Kuning: Sedang | Merah: Padat | Abu: Belum ada data"
 
-    hari_ini = pd.Timestamp.now().normalize()
-    _, h_hari_ini = assign_nataru_label(hari_ini)
-
-    items_html = ""
-    for h in range(-7, 13):
-        tgl_num = h_to_tgl(h, short=False)
-        tgl_full = h_to_tgl(h, short=True)
-        lbl_h = format_h(h)
-        val = h_val_map.get(h)
-        is_today = (h == h_hari_ini)
-        is_sel = (h == sel_h)
-
-        if val is None:
-            chip_bg, chip_col = "#f1f5f9", "#64748b"
-            tip = f"{tgl_full} ({lbl_h}): Belum ada data"
-        elif avg_utama > 0 and (val / avg_utama) >= 1.2:
-            chip_bg, chip_col = "#fee2e2", "#991b1b"
-            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Padat"
-        elif avg_utama > 0 and (val / avg_utama) >= 0.85:
-            chip_bg, chip_col = "#fef3c7", "#92400e"
-            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Sedang"
-        else:
-            chip_bg, chip_col = "#dcfce7", "#166534"
-            tip = f"{tgl_full} ({lbl_h}): {fmt_id(val)} {satuan.lower()} • Lancar"
-
-        if is_sel:
-            box_style = "border:2px solid #d4af37;background:#fffbeb;"
-        elif is_today:
-            box_style = "border:2px solid #041c54;background:#eff6ff;"
-        else:
-            box_style = "border:1px solid #f1f5f9;background:#fff;"
-
-        href = f"?tgl={h}" if not is_sel else "?"
-        items_html += (
-            f'<a href="{href}" target="_self" title="{tip}" '
-            f'style="text-decoration:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
-            f'padding:3px 1px;border-radius:6px;{box_style}">'
-            f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num}</span>'
-            f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
-            f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
-            f'</a>'
+    with st.container(border=True):
+        st.markdown(
+            '<div class="panel-hdr" style="border-radius:8px 8px 0 0;margin-top:-1px;">KALENDER KEPADATAN</div>'
+            '<div style="padding:6px 11px 2px 11px;">'
+            f'<div class="kal-legend" style="margin-bottom:4px;padding-bottom:4px;">{legend_html}</div>'
+            '</div>',
+            unsafe_allow_html=True,
         )
 
-    st.markdown(
-        '<div class="panel" style="margin-bottom:4px;">'
-        '<div class="panel-hdr">KALENDER KEPADATAN</div>'
-        '<div class="panel-body" style="padding:6px 11px;">'
-        f'<div class="kal-legend" style="margin-bottom:2px;padding-bottom:4px;">{legend_html}</div>'
-        '</div></div>',
-        unsafe_allow_html=True,
-    )
+        daftar_h = list(range(-7, 13))
+        for baris_h in [daftar_h[:10], daftar_h[10:20]]:
+            cols_kal = st.columns(10, gap="small")
+            for i, h in enumerate(baris_h):
+                tgl_num = h_to_tgl(h, short=False)
+                tgl_full = h_to_tgl(h, short=True)
+                lbl_h = format_h(h)
+                val = h_val_map.get(h)
+                is_sel = (h == sel_h)
 
-    daftar_h = list(range(-7, 13))
-    for baris_h in [daftar_h[:10], daftar_h[10:20]]:
-        cols_kal = st.columns(10, gap="small")
-        for i, h in enumerate(baris_h):
-            tgl_num = h_to_tgl(h, short=False)
-            tgl_full = h_to_tgl(h, short=True)
-            lbl_h = format_h(h)
-            val = h_val_map.get(h)
-            is_sel = (h == sel_h)
+                if val is None:
+                    status_txt = "Belum ada data"
+                elif avg_utama > 0 and (val / avg_utama) >= 1.2:
+                    status_txt = f"{fmt_id(val)} {satuan.lower()} • Padat"
+                elif avg_utama > 0 and (val / avg_utama) >= 0.85:
+                    status_txt = f"{fmt_id(val)} {satuan.lower()} • Sedang"
+                else:
+                    status_txt = f"{fmt_id(val)} {satuan.lower()} • Lancar"
 
-            if val is None:
-                status_txt = "Belum ada data"
-            elif avg_utama > 0 and (val / avg_utama) >= 1.2:
-                status_txt = f"{fmt_id(val)} {satuan.lower()} • Padat"
-            elif avg_utama > 0 and (val / avg_utama) >= 0.85:
-                status_txt = f"{fmt_id(val)} {satuan.lower()} • Sedang"
-            else:
-                status_txt = f"{fmt_id(val)} {satuan.lower()} • Lancar"
+                tip = f"{tgl_full} ({lbl_h}): {status_txt}"
 
-            tip = f"{tgl_full} ({lbl_h}): {status_txt}"
-
-            with cols_kal[i]:
-                if st.button(
-                    f"{tgl_num}\n{lbl_h}",
-                    key=f"kal_{mode_key}_{h}",
-                    help=tip,
-                    type="primary" if is_sel else "secondary",
-                    use_container_width=True,
-                ):
-                    st.session_state["sel_h"] = None if is_sel else h
-                    st.rerun()
+                with cols_kal[i]:
+                    if st.button(
+                        f"{tgl_num}\n{lbl_h}",
+                        key=f"kal_{mode_key}_{h}",
+                        help=tip,
+                        type="primary" if is_sel else "secondary",
+                        use_container_width=True,
+                    ):
+                        st.session_state["sel_h"] = None if is_sel else h
+                        st.rerun()
                     
     # GRAFIK PERBANDINGAN HARIAN (SUMBU X = TANGGAL)
     label_judul_tren = "KENDARAAN" if mode_key == "tol" else "PENUMPANG"
