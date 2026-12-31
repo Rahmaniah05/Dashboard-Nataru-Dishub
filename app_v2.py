@@ -773,9 +773,9 @@ with b2:
 
     with st.container(border=True):
         st.markdown(
-            '<div class="panel-hdr" style="border-radius:8px 8px 0 0;margin-top:-1px;">KALENDER KEPADATAN</div>'
-            '<div style="padding:6px 11px 2px 11px;">'
-            f'<div class="kal-legend" style="margin-bottom:4px;padding-bottom:4px;">{legend_html}</div>'
+            '<div class="panel-hdr" style="border-radius:0;margin:0;">KALENDER KEPADATAN</div>'
+            '<div style="padding:8px 10px 4px 10px;">'
+            f'<div class="kal-legend" style="margin-bottom:2px;padding-bottom:6px;">{legend_html}</div>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -791,23 +791,19 @@ with b2:
                 is_sel = (h == sel_h)
 
                 if val is None:
-                    dot = "⚪"
                     status_txt = "Belum ada data"
                 elif avg_utama > 0 and (val / avg_utama) >= 1.2:
-                    dot = "🔴"
                     status_txt = f"{fmt_id(val)} {satuan.lower()} • Padat"
                 elif avg_utama > 0 and (val / avg_utama) >= 0.85:
-                    dot = "🟡"
                     status_txt = f"{fmt_id(val)} {satuan.lower()} • Sedang"
                 else:
-                    dot = "🟢"
                     status_txt = f"{fmt_id(val)} {satuan.lower()} • Lancar"
 
                 tip = f"{tgl_full} ({lbl_h}): {status_txt}"
 
                 with cols_kal[i]:
                     if st.button(
-                        f"{tgl_num}\n{dot} {lbl_h}",
+                        f"{tgl_num}\n{lbl_h}",
                         key=f"kal_{mode_key}_{h}",
                         help=tip,
                         type="primary" if is_sel else "secondary",
