@@ -277,6 +277,18 @@ st.markdown("""
         display: none !important;
         visibility: hidden !important;
     }
+    /* JARAK OTOMATIS ANTAR BLOK SAAT DIBUKA DI HP / LAYAR KECIL */
+    @media (max-width: 768px) {
+        div[data-testid="column"] {
+            margin-bottom: 16px !important;
+        }
+        .status-box {
+            margin-top: 6px !important;
+        }
+        .tips-box {
+            margin-bottom: 10px !important;
+        }
+    }
 
     /* HILANGKAN EFEK PUDAR/KEDIP SAAT INTERAKSI */
     [data-testid="stAppViewContainer"] > .main { transition: none !important; }
