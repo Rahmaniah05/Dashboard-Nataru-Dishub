@@ -17,7 +17,8 @@ from google.oauth2.service_account import Credentials
 st.set_page_config(
     page_title="Informasi Arus Libur Tahun Baru 2026 — Dishub Aceh",
     page_icon="🚦",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 SHEET_DARAT_ID = "1qswWMmqKDFF-EXifrB70soPHsfOO3NFdqTIgiwN8kVo"
@@ -491,7 +492,7 @@ if "admin_logged_in" not in st.session_state:
     st.session_state["admin_logged_in"] = False
 
 # Cek apakah URL dibuka dengan ?admin=1
-is_admin_mode = st.query_params.get("admin") == "1" or st.session_state["admin_logged_in"]
+is_admin_mode = (str(st.query_params.get("admin", "")) == "1") or st.session_state["admin_logged_in"]
 
 if is_admin_mode:
     with st.sidebar:
