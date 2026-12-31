@@ -287,6 +287,17 @@ st.markdown("""
         border: 2px solid #d4af37 !important;
         color: #041c54 !important;
     } 
+    /* HAPUS PADDING LUAR KOTAK KALENDER (BIAR HEADER BIRU NEMPEL PENUH) */
+    div[data-testid="stVerticalBlockBorderWrapper"] > div {
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"] button[data-testid="stBaseButton-secondary"],
+    div[data-testid="stVerticalBlockBorderWrapper"] button[data-testid="stBaseButton-primary"] {
+        min-height: 38px !important;
+        height: 38px !important;
+        padding: 2px 0 !important;
+    }
     
 </style>
 """, unsafe_allow_html=True)
@@ -796,19 +807,23 @@ with b2:
                 is_sel = (h == sel_h)
 
                 if val is None:
+                    dot = "⚪"
                     status_txt = "Belum ada data"
                 elif avg_utama > 0 and (val / avg_utama) >= 1.2:
+                    dot = "🔴"
                     status_txt = f"{fmt_id(val)} {satuan.lower()} • Padat"
                 elif avg_utama > 0 and (val / avg_utama) >= 0.85:
+                    dot = "🟡"
                     status_txt = f"{fmt_id(val)} {satuan.lower()} • Sedang"
                 else:
+                    dot = "🟢"
                     status_txt = f"{fmt_id(val)} {satuan.lower()} • Lancar"
 
                 tip = f"{tgl_full} ({lbl_h}): {status_txt}"
 
                 with cols_kal[i]:
                     if st.button(
-                        f"{tgl_num}\n{lbl_h}",
+                        f"{tgl_num}\n{dot} {lbl_h}",
                         key=f"kal_{mode_key}_{h}",
                         help=tip,
                         type="primary" if is_sel else "secondary",
