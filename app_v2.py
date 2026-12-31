@@ -484,7 +484,7 @@ def process_laut(tab_override=""):
 def process_tol(tab_override=""):
     tabs = [tab_override, "Form_Responses1", "Form Responses 1"] if tab_override else ["Form_Responses1", "Form Responses 1"]
     df = read_gsheet(SHEET_TOL_ID, tabs)
-    df["dt"] = pd.to_datetime(df["Cap waktu"], dayfirst=True, errors="coerce")
+    df["dt"] = pd.to_datetime(df["Timestamp"], dayfirst=True, errors="coerce")
     df = df.dropna(subset=["dt"]).copy()
     last_dt = df["dt"].max() if not df.empty else None
     df[["Periode", "H"]] = df["dt"].apply(lambda x: pd.Series(assign_nataru_label(x)))
