@@ -485,8 +485,8 @@ hdr_slot.markdown(f"""
 <div class="hdr-wrap">
     {img_kiri}
     <div class="hdr-center">
-        <div class="hdr-title">Informasi Arus Libur Tahun Baru 2026</div>
-        <div class="hdr-sub">Dishub Aceh • Pantauan langsung H-7 (18 Des) s.d. H+12 (6 Jan) • <span style="color:#f3d57a;font-weight:700;">Update: {last_str}</span></div>
+        <div class="hdr-title">Informasi Arus Libur Tahun Baru {p_utama}</div>
+        <div class="hdr-sub">Dishub Aceh • <span style="color:#f3d57a;font-weight:700;">Update: {last_str}</span></div>
     </div>
     {img_kanan}
 </div>
@@ -625,7 +625,15 @@ with b1:
                     <span class="bdg-nt">Puncak {fmt_id(puncak_val)}</span>
                 </div>
             </div>
+            <div style="font-size:9.5px;color:#64748b;text-align:center;margin-top:6px;">
+                Pantauan langsung H-7 (18 Des) s.d. H+12 (6 Jan)
+            </div>
         </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-hdr">TOTAL TAHUNAN (3 PERIODE)</div>
+        <table class="tbl-th">{rows_th}</table>
     </div>
 
     <div class="panel">
