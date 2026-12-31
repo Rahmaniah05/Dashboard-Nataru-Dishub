@@ -320,7 +320,7 @@ def get_gspread_client():
     )
     return gspread.authorize(creds)
 
-@st.cache_data(ttl=30)
+@st.cache_data(ttl=900)
 def read_gsheet(sheet_id, tab_names):
     client = get_gspread_client()
     sh = client.open_by_key(sheet_id)
