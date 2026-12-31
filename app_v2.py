@@ -502,7 +502,7 @@ with st.sidebar:
     if not st.session_state["admin_logged_in"]:
         admin_pw_input = st.text_input("Password Admin", type="password", placeholder="Masukkan password...")
         if st.button("Login Admin", use_container_width=True):
-            real_pw = st.secrets.get("admin_password", "admin123")
+            real_pw = st.secrets.get("admin_password", "DishubAceh123")
             if admin_pw_input == real_pw:
                 st.session_state["admin_logged_in"] = True
                 st.rerun()
