@@ -490,29 +490,34 @@ public_cfg = load_public_config()
 if "admin_logged_in" not in st.session_state:
     st.session_state["admin_logged_in"] = False
 
-with st.sidebar:
-    st.markdown("### Tentang Dashboard")
-    st.caption("Data tersinkronisasi otomatis setiap 15 menit langsung dari Google Sheets Dishub Aceh.")
-    if st.button("Refresh Data Sekarang", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
+# Cek apakah URL dibuka dengan ?admin=1
+is_admin_mode = st.query_params.get("admin") == "1" or st.session_state["admin_logged_in"]
 
-    st.divider()
-    st.markdown("### 🔐 Mode Admin")
-    if not st.session_state["admin_logged_in"]:
-        admin_pw_input = st.text_input("Password Admin", type="password", placeholder="Masukkan password...")
-        if st.button("Login Admin", use_container_width=True):
-            real_pw = st.secrets.get("admin_password", "DishubAceh123")
-            if admin_pw_input == real_pw:
-                st.session_state["admin_logged_in"] = True
-                st.rerun()
-            else:
-                st.error("Password salah.")
-    else:
-        st.success("Login sebagai Admin aktif")
-        if st.button("Logout Admin", use_container_width=True):
-            st.session_state["admin_logged_in"] = False
+if is_admin_mode:
+    with st.sidebar:
+        st.markdown("### Tentang Dashboard")
+        st.caption("Data tersinkronisasi otomatis setiap 15 menit langsung dari Google Sheets Dishub Aceh.")
+        if st.button("Refresh Data Sekarang", use_container_width=True):
+            st.cache_data.clear()
             st.rerun()
+
+        st.divider()
+        st.markdown("### 🔐 Mode Admin")
+        if not st.session_state["admin_logged_in"]:
+            admin_pw_input = st.text_input("Password Admin", type="password", placeholder="Masukkan password...")
+            if st.button("Login Admin", use_container_width=True):
+                real_pw = st.secrets.get("admin_password", "admin123")
+                if admin_pw_input == real_pw:
+                    st.session_state["admin_logged_in"] = True
+                    st.rerun()
+                else:
+                    st.error("Password salah.")
+        else:
+            st.success("Login sebagai Admin aktif")
+            if st.button("Logout Admin", use_container_width=True):
+                st.session_state["admin_logged_in"] = False
+                st.query_params.clear()
+                st.rerun()
 
 # ==========================================
 # 4. HEADER FULL WIDTH & PILIH MODA
