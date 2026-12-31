@@ -234,49 +234,44 @@ st.markdown("""
     [data-testid="stAppViewContainer"] > .main { transition: none !important; }
     div[data-stale="true"] { opacity: 1 !important; transition: none !important; }
 
-    /* PANEL PUTIH KALENDER (NEMPEL PENUH) */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 9px !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-        box-shadow: 0 2px 6px rgba(4, 28, 84, 0.05) !important;
-        gap: 0 !important;
-    }
+    /* HAPUS PADDING KOTAK KALENDER */
+    div[data-testid="stVerticalBlockBorderWrapper"],
     div[data-testid="stVerticalBlockBorderWrapper"] > div {
-        padding: 0 0 8px 0 !important;
-        gap: 4px !important;
+        padding: 0 !important;
         background: #ffffff !important;
-    }
-    div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"] {
-        gap: 4px !important;
-        padding: 0 10px !important;
+        border-color: #cbd5e1 !important;
+        border-radius: 9px !important;
+        overflow: hidden !important;
     }
 
-    /* TOMBOL KALENDER: 2 BARIS RAPI, TINGGI OTOMATIS, TANPA TITIK-TITIK */
-    div[data-testid="stVerticalBlockBorderWrapper"] button {
-        height: auto !important;
-        min-height: 40px !important;
-        padding: 4px 2px !important;
-        border-radius: 6px !important;
+    /* RAPATKAN JARAK ANTAR 10 KOLOM KALENDER */
+    div[data-testid="stHorizontalBlock"]:has(.stButton) {
+        gap: 4px !important;
+        padding: 0 8px 6px 8px !important;
+    }
+
+    /* PAKSA TOMBOL KALENDER 2 BARIS PENUH & BEBAS TITIK-TITIK */
+    .stButton > button {
         width: 100% !important;
         min-width: 0 !important;
-        box-shadow: none !important;
+        height: auto !important;
+        min-height: 38px !important;
+        padding: 4px 0px !important;
+        border-radius: 6px !important;
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
         color: #041c54 !important;
+        box-shadow: none !important;
     }
-    div[data-testid="stVerticalBlockBorderWrapper"] button[data-testid="stBaseButton-primary"] {
+    .stButton > button[kind="primary"] {
         background: #fffbeb !important;
         border: 2px solid #d4af37 !important;
-        color: #041c54 !important;
     }
-    div[data-testid="stVerticalBlockBorderWrapper"] button p {
-        font-size: 9.5px !important;
+    .stButton > button p {
+        font-size: 9px !important;
         font-weight: 800 !important;
         white-space: pre-line !important;
-        line-height: 1.25 !important;
+        line-height: 1.2 !important;
         text-align: center !important;
         margin: 0 !important;
         padding: 0 !important;
