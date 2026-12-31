@@ -638,7 +638,7 @@ with b1:
 
     <div class="panel">
         <div class="panel-hdr">LAYANAN DARURAT & INFO</div>
-        <div class="panel-body" style="padding:7px 8px;">
+        <div class="panel-body" style="padding:5px 8px;">
             <div class="ct-grid-4">
                 <div class="ct-box"><div class="ct-name">Darurat</div><div class="ct-num">112</div></div>
                 <div class="ct-box"><div class="ct-name">Polisi</div><div class="ct-num">110</div></div>
