@@ -1,4 +1,5 @@
 import base64
+import json
 import re
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import streamlit as st
 from google.oauth2.service_account import Credentials
 
 # ==========================================
-# 1. KONFIGURASI HALAMAN
+# 1. KONFIGURASI HALAMAN & ADMIN DEFAULT
 # ==========================================
 st.set_page_config(
     page_title="Informasi Arus Libur Tahun Baru 2026 — Dishub Aceh",
@@ -22,6 +23,45 @@ st.set_page_config(
 SHEET_DARAT_ID = "1qswWMmqKDFF-EXifrB70soPHsfOO3NFdqTIgiwN8kVo"
 SHEET_LAUT_ID = "1lkMLuR2-dJvlwFbPm9CDBWD3qYsQ252YS-tlAaXe13g"
 SHEET_TOL_ID = "1OaqhqOu3jCdRGWZhC0gkQ9nkkVdu_bJOWNEjI8Pzh3s"
+
+CONFIG_PATH = Path("admin_config.json")
+
+DEFAULT_CONFIG = {
+    "h_start": -7,
+    "h_end": 12,
+    "selected_periodes": [],          # Kosong = otomatis 3 periode terbaru
+    "selected_tabs": {                # Kosong/default = tab utama tiap moda
+        "darat": "",
+        "laut": "",
+        "tol": "",
+    },
+    "selected_locs": {                # Kosong = semua lokasi
+        "darat": [],
+        "laut": [],
+        "tol": [],
+    },
+    "announcement": "",
+}
+
+def load_public_config():
+    cfg = json.loads(json.dumps(DEFAULT_CONFIG))
+    if CONFIG_PATH.exists():
+        try:
+            data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                cfg.update({k: v for k, v in data.items() if k in cfg})
+                for sub_key in ("selected_tabs", "selected_locs"):
+                    if isinstance(data.get(sub_key), dict):
+                        cfg[sub_key].update(data[sub_key])
+        except Exception:
+            pass
+    return cfg
+
+def save_public_config(cfg):
+    CONFIG_PATH.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
+
+def reset_public_config():
+    save_public_config(DEFAULT_CONFIG)
 
 # ==========================================
 # 2. CUSTOM CSS (FINAL — RAPI, LEGA & SEIMBANG)
@@ -56,6 +96,13 @@ st.markdown("""
     .hdr-center { flex: 1; text-align: center; }
     .hdr-title { font-size: 19px; font-weight: 800; color: #fff; margin: 0; line-height: 1.15; }
     .hdr-sub { font-size: 11px; color: #dbeafe; margin: 2px 0 0 0; }
+    .hdr-ann {
+        font-size: 10.5px;
+        color: #fef08a;
+        font-weight: 700;
+        margin: 3px 0 0 0;
+        letter-spacing: 0.2px;
+    }
 
     /* PILIHAN MODA TENGAH & BERJARAK */
     div[data-testid="stRadio"] {
@@ -325,6 +372,15 @@ def get_gspread_client():
     return gspread.authorize(creds)
 
 @st.cache_data(ttl=900)
+def list_sheet_tabs(sheet_id):
+    try:
+        client = get_gspread_client()
+        sh = client.open_by_key(sheet_id)
+        return [ws.title for ws in sh.worksheets()]
+    except Exception:
+        return []
+
+@st.cache_data(ttl=900)
 def read_gsheet(sheet_id, tab_names):
     client = get_gspread_client()
     sh = client.open_by_key(sheet_id)
@@ -332,6 +388,8 @@ def read_gsheet(sheet_id, tab_names):
     if isinstance(tab_names, str):
         tab_names = [tab_names]
     for name in tab_names:
+        if not name:
+            continue
         try:
             ws = sh.worksheet(name)
             break
@@ -379,8 +437,9 @@ def h_to_tgl(h, short=True):
 def fmt_id(val):
     return f"{val:,.0f}".replace(",", ".")
 
-def process_darat():
-    df = read_gsheet(SHEET_DARAT_ID, ["Form Responses 1", "Form_Responses1"])
+def process_darat(tab_override=""):
+    tabs = [tab_override, "Form Responses 1", "Form_Responses1"] if tab_override else ["Form Responses 1", "Form_Responses1"]
+    df = read_gsheet(SHEET_DARAT_ID, tabs)
     df["dt"] = pd.to_datetime(df.get("Timestamp", pd.Series(dtype=str)), dayfirst=True, errors="coerce")
     df = df.dropna(subset=["dt"]).copy()
     last_dt = df["dt"].max() if not df.empty else None
@@ -390,12 +449,11 @@ def process_darat():
     df["Berangkat"] = clean_num(df["Jumlah Penumpang Berangkat"])
     df["Datang"] = clean_num(df["Jumlah Penumpang Datang"])
     df["Total"] = df["Berangkat"] + df["Datang"]
-    daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
-    loc = df.groupby(["Periode", "Lokasi Terminal"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
-    return daily, loc, last_dt
+    return df, last_dt
 
-def process_laut():
-    df = read_gsheet(SHEET_LAUT_ID, ["Data Manifes"])
+def process_laut(tab_override=""):
+    tabs = [tab_override, "Data Manifes"] if tab_override else ["Data Manifes"]
+    df = read_gsheet(SHEET_LAUT_ID, tabs)
     df["dt"] = pd.to_datetime(df["Timestamp"], dayfirst=True, errors="coerce")
     df = df.dropna(subset=["dt"]).copy()
     last_dt = df["dt"].max() if not df.empty else None
@@ -405,18 +463,14 @@ def process_laut():
     df["Total"] = clean_num(df["JUMLAH PENUMPANG"])
     df["Datang"] = clean_num(df["KEDATANGAN BALOHAN"]) if "KEDATANGAN BALOHAN" in df.columns else 0
     df["Berangkat"] = clean_num(df["KEBERANGKATAN BALOHAN"]) if "KEBERANGKATAN BALOHAN" in df.columns else 0
-
     asal = df["PELABUHAN ASAL"].astype(str).str.strip() if "PELABUHAN ASAL" in df.columns else "-"
     tujuan = df["TUJUAN"].astype(str).str.strip() if "TUJUAN" in df.columns else "-"
     df["Rute"] = asal + " → " + tujuan
+    return df, last_dt
 
-    daily = df.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
-    loc = df.groupby(["Periode", "NAMA KAPAL"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
-    rute = df.groupby(["Periode", "Rute"], as_index=False)["Total"].sum()
-    return daily, loc, rute, last_dt
-
-def process_tol():
-    df = read_gsheet(SHEET_TOL_ID, ["Form_Responses1", "Form Responses 1"])
+def process_tol(tab_override=""):
+    tabs = [tab_override, "Form_Responses1", "Form Responses 1"] if tab_override else ["Form_Responses1", "Form Responses 1"]
+    df = read_gsheet(SHEET_TOL_ID, tabs)
     df["dt"] = pd.to_datetime(df["Cap waktu"], dayfirst=True, errors="coerce")
     df = df.dropna(subset=["dt"]).copy()
     last_dt = df["dt"].max() if not df.empty else None
@@ -427,26 +481,38 @@ def process_tol():
     for c in gerbang_cols:
         df[c] = clean_num(df[c])
     df["Total"] = clean_num(df["Total"]) if "Total" in df.columns else df[gerbang_cols].sum(axis=1)
-    daily = df.groupby(["Periode", "H"], as_index=False)["Total"].sum()
-    loc_list = []
-    for p, grp in df.groupby("Periode"):
-        s = grp[gerbang_cols].sum().reset_index()
-        s.columns = ["Gerbang", "Total"]
-        s["Periode"] = p
-        loc_list.append(s)
-    loc = pd.concat(loc_list, ignore_index=True) if loc_list else pd.DataFrame(columns=["Periode", "Gerbang", "Total"])
-    return daily, loc, last_dt
+    return df, gerbang_cols, last_dt
+
+# ==========================================
+# MUAT KONFIGURASI PUBLIK & STATE LOGIN ADMIN
+# ==========================================
+public_cfg = load_public_config()
+if "admin_logged_in" not in st.session_state:
+    st.session_state["admin_logged_in"] = False
 
 with st.sidebar:
     st.markdown("### Tentang Dashboard")
     st.caption("Data tersinkronisasi otomatis setiap 15 menit langsung dari Google Sheets Dishub Aceh.")
-    if st.button("Refresh Data Sekarang"):
+    if st.button("Refresh Data Sekarang", use_container_width=True):
         st.cache_data.clear()
         st.rerun()
 
-darat_daily, darat_loc, darat_last = process_darat()
-laut_daily, laut_loc, laut_rute, laut_last = process_laut()
-tol_daily, tol_loc, tol_last = process_tol()
+    st.divider()
+    st.markdown("### 🔐 Mode Admin")
+    if not st.session_state["admin_logged_in"]:
+        admin_pw_input = st.text_input("Password Admin", type="password", placeholder="Masukkan password...")
+        if st.button("Login Admin", use_container_width=True):
+            real_pw = st.secrets.get("admin_password", "admin123")
+            if admin_pw_input == real_pw:
+                st.session_state["admin_logged_in"] = True
+                st.rerun()
+            else:
+                st.error("Password salah.")
+    else:
+        st.success("Login sebagai Admin aktif")
+        if st.button("Logout Admin", use_container_width=True):
+            st.session_state["admin_logged_in"] = False
+            st.rerun()
 
 # ==========================================
 # 4. HEADER FULL WIDTH & PILIH MODA
@@ -463,27 +529,179 @@ with col_mid:
     )
 
 if "Moda Darat" in moda:
-    df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = darat_daily, darat_loc, "Lokasi Terminal", "Penumpang", "Terminal Terpadat", darat_last
     mode_key = "darat"
+    sheet_id_aktif = SHEET_DARAT_ID
+    loc_col, satuan, loc_title = "Lokasi Terminal", "Penumpang", "Terminal Terpadat"
 elif "Moda Laut" in moda:
-    df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = laut_daily, laut_loc, "NAMA KAPAL", "Penumpang", "Kapal Terpadat", laut_last
     mode_key = "laut"
+    sheet_id_aktif = SHEET_LAUT_ID
+    loc_col, satuan, loc_title = "NAMA KAPAL", "Penumpang", "Kapal Terpadat"
 else:
-    df_all, df_loc_all, loc_col, satuan, loc_title, last_dt = tol_daily, tol_loc, "Gerbang", "Kendaraan", "Gerbang Tol Terpadat", tol_last
     mode_key = "tol"
+    sheet_id_aktif = SHEET_TOL_ID
+    loc_col, satuan, loc_title = "Gerbang", "Kendaraan", "Gerbang Tol Terpadat"
+
+# Tab aktif yang tersimpan secara publik
+tab_publik_aktif = public_cfg["selected_tabs"].get(mode_key, "")
 
 # ==========================================
-# FILTER: TAHUN TERKINI + 2 TAHUN KE BELAKANG (MAKS. 3 PERIODE)
+# PANEL KONTROL FILTER ADMIN (DI SIDEBAR)
 # ==========================================
-daftar_periode = sorted(df_all["Periode"].unique().tolist(), reverse=True)[:3]
-df_all = df_all[df_all["Periode"].isin(daftar_periode)].copy()
-df_loc_all = df_loc_all[df_loc_all["Periode"].isin(daftar_periode)].copy()
+h_start = int(public_cfg.get("h_start", -7))
+h_end = int(public_cfg.get("h_end", 12))
+sel_periodes_cfg = list(public_cfg.get("selected_periodes", []))
+sel_locs_cfg = list(public_cfg["selected_locs"].get(mode_key, []))
+announcement_txt = public_cfg.get("announcement", "")
+tab_terpilih = tab_publik_aktif
 
+if st.session_state["admin_logged_in"]:
+    with st.sidebar:
+        st.divider()
+        st.markdown("### ⚙️ Filter Admin")
+        opsi_h = list(range(-7, 13))
+        h_label_map = {h: f"{h_to_tgl(h)} ({format_h(h)})" for h in opsi_h}
+
+        # Filter Rentang Tanggal (efek buram di kalender)
+        h_start, h_end = st.select_slider(
+            "Rentang Hari (Kalender):",
+            options=opsi_h,
+            value=(max(-7, min(12, h_start)), max(-7, min(12, h_end))),
+            format_func=lambda x: h_label_map[x],
+        )
+
+        # Filter Sumber Tab/Sheet per Moda
+        daftar_tab = list_sheet_tabs(sheet_id_aktif)
+        tab_options = ["(Default)"] + daftar_tab
+        idx_tab = tab_options.index(tab_publik_aktif) if tab_publik_aktif in tab_options else 0
+        pilihan_tab_ui = st.selectbox(
+            f"Tab Sheet ({mode_key.upper()}):",
+            options=tab_options,
+            index=idx_tab,
+        )
+        tab_terpilih = "" if pilihan_tab_ui == "(Default)" else pilihan_tab_ui
+
+# BACA DATA MENTAH SESUAI TAB TERPILIH
+if mode_key == "darat":
+    df_raw, last_dt = process_darat(tab_terpilih)
+    semua_lokasi = sorted(df_raw["Lokasi Terminal"].astype(str).unique().tolist()) if not df_raw.empty else []
+elif mode_key == "laut":
+    df_raw, last_dt = process_laut(tab_terpilih)
+    semua_lokasi = sorted(df_raw["NAMA KAPAL"].astype(str).unique().tolist()) if not df_raw.empty else []
+else:
+    df_raw, gerbang_cols, last_dt = process_tol(tab_terpilih)
+    semua_lokasi = sorted(gerbang_cols)
+
+semua_periode = sorted(df_raw["Periode"].unique().tolist(), reverse=True) if not df_raw.empty else []
+
+# Lanjutan kontrol Admin (butuh daftar periode & lokasi)
+if st.session_state["admin_logged_in"]:
+    with st.sidebar:
+        default_per_ui = [p for p in sel_periodes_cfg if p in semua_periode] or semua_periode[:3]
+        sel_periodes_cfg = st.multiselect(
+            "Filter Tahun / Periode:",
+            options=semua_periode,
+            default=default_per_ui,
+        )
+
+        default_loc_ui = [l for l in sel_locs_cfg if l in semua_lokasi]
+        sel_locs_cfg = st.multiselect(
+            f"Filter {loc_col} (kosong = semua):",
+            options=semua_lokasi,
+            default=default_loc_ui,
+        )
+
+        announcement_txt = st.text_input(
+            "Pengumuman / Info Header (opsional):",
+            value=announcement_txt,
+            placeholder="Contoh: Penyeberangan normal, cuaca cerah",
+        )
+
+        col_pub, col_rst = st.columns(2)
+        with col_pub:
+            if st.button("✅ Terapkan Publik", type="primary", use_container_width=True):
+                new_cfg = load_public_config()
+                new_cfg["h_start"] = int(h_start)
+                new_cfg["h_end"] = int(h_end)
+                new_cfg["selected_periodes"] = list(sel_periodes_cfg)
+                new_cfg["selected_tabs"][mode_key] = tab_terpilih
+                new_cfg["selected_locs"][mode_key] = list(sel_locs_cfg)
+                new_cfg["announcement"] = announcement_txt.strip()
+                save_public_config(new_cfg)
+                st.toast("Filter berhasil diterapkan ke Dashboard Publik!", icon="✅")
+                st.rerun()
+
+        with col_rst:
+            if st.button("↩️ Reset Utama", use_container_width=True):
+                reset_public_config()
+                st.toast("Dashboard dikembalikan ke kondisi utama (default)!", icon="↩️")
+                st.rerun()
+
+# ==========================================
+# TERAPKAN FILTER (PERIODE, LOKASI, & RENTANG HARI)
+# ==========================================
+daftar_periode = [p for p in sel_periodes_cfg if p in semua_periode] if sel_periodes_cfg else semua_periode[:3]
+if not daftar_periode:
+    daftar_periode = semua_periode[:3]
+
+df_filtered = df_raw[df_raw["Periode"].isin(daftar_periode)].copy()
+
+# Filter Lokasi
+active_locs = [l for l in sel_locs_cfg if l in semua_lokasi]
+if mode_key == "darat":
+    if active_locs:
+        df_filtered = df_filtered[df_filtered["Lokasi Terminal"].isin(active_locs)].copy()
+    df_all_full = df_filtered.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
+    df_loc_base = df_filtered[df_filtered["H"].between(h_start, h_end)].copy()
+    df_loc_all = df_loc_base.groupby(["Periode", "Lokasi Terminal"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
+    laut_rute = pd.DataFrame(columns=["Periode", "Rute", "Total"])
+    tol_loc = pd.DataFrame(columns=["Periode", "Gerbang", "Total"])
+elif mode_key == "laut":
+    if active_locs:
+        df_filtered = df_filtered[df_filtered["NAMA KAPAL"].isin(active_locs)].copy()
+    df_all_full = df_filtered.groupby(["Periode", "H"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
+    df_loc_base = df_filtered[df_filtered["H"].between(h_start, h_end)].copy()
+    df_loc_all = df_loc_base.groupby(["Periode", "NAMA KAPAL"], as_index=False)[["Berangkat", "Datang", "Total"]].sum()
+    laut_rute = df_loc_base.groupby(["Periode", "Rute"], as_index=False)["Total"].sum()
+    tol_loc = pd.DataFrame(columns=["Periode", "Gerbang", "Total"])
+else:
+    cols_use = active_locs if active_locs else gerbang_cols
+    df_filtered["Total"] = df_filtered[cols_use].sum(axis=1) if cols_use else 0
+    df_all_full = df_filtered.groupby(["Periode", "H"], as_index=False)["Total"].sum()
+    df_loc_base = df_filtered[df_filtered["H"].between(h_start, h_end)].copy()
+    loc_list = []
+    for p, grp in df_loc_base.groupby("Periode"):
+        s = grp[cols_use].sum().reset_index()
+        s.columns = ["Gerbang", "Total"]
+        s["Periode"] = p
+        loc_list.append(s)
+    df_loc_all = pd.concat(loc_list, ignore_index=True) if loc_list else pd.DataFrame(columns=["Periode", "Gerbang", "Total"])
+    tol_loc = df_loc_all.copy()
+    laut_rute = pd.DataFrame(columns=["Periode", "Rute", "Total"])
+
+# Data terfilter rentang tanggal (untuk KPI, grafik, tabel)
+df_all = df_all_full[df_all_full["H"].between(h_start, h_end)].copy()
+
+# Tombol Download CSV untuk Admin
+if st.session_state["admin_logged_in"]:
+    with st.sidebar:
+        csv_data = df_loc_base.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            label="📥 Download Data Terfilter (CSV)",
+            data=csv_data,
+            file_name=f"laporan_{mode_key}_H{h_start:+d}_sd_H{h_end:+d}.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+
+# ==========================================
+# RENDER HEADER
+# ==========================================
 last_str = last_dt.strftime("%d %b %Y, %H:%M WIB") if pd.notna(last_dt) else "Belum tersedia"
 logo_dishub_b64 = img_to_base64("logo dishub.jpg")
 logo_aceh_b64 = img_to_base64("logo dinas pemerintahan.jpg")
 img_kiri = f'<img src="data:image/jpeg;base64,{logo_dishub_b64}" style="height:40px;width:auto;border-radius:6px;display:block;">' if logo_dishub_b64 else ""
 img_kanan = f'<img src="data:image/jpeg;base64,{logo_aceh_b64}" style="height:40px;width:auto;border-radius:6px;background:#fff;padding:2px;display:block;">' if logo_aceh_b64 else ""
+ann_html = f'<div class="hdr-ann">📢 {announcement_txt.strip()}</div>' if announcement_txt.strip() else ""
 
 hdr_slot.markdown(f"""
 <div class="hdr-wrap">
@@ -491,6 +709,7 @@ hdr_slot.markdown(f"""
     <div class="hdr-center">
         <div class="hdr-title">Informasi Arus Libur Tahun Baru {daftar_periode[0] if daftar_periode else ''}</div>
         <div class="hdr-sub">Dishub Aceh • <span style="color:#f3d57a;font-weight:700;">Update: {last_str}</span></div>
+        {ann_html}
     </div>
     {img_kanan}
 </div>
@@ -501,11 +720,12 @@ p_utama = daftar_periode[0] if len(daftar_periode) > 0 else None
 p_banding = daftar_periode[1] if len(daftar_periode) > 1 else None
 
 df_utama = df_plot[df_plot["Periode"] == p_utama].sort_values("H") if p_utama else pd.DataFrame()
+df_utama_full = df_all_full[df_all_full["Periode"] == p_utama].sort_values("H") if p_utama else pd.DataFrame()
 df_loc = df_loc_all[df_loc_all["Periode"] == p_utama].sort_values("Total", ascending=True).tail(10) if p_utama else pd.DataFrame()
 
 tot_utama = df_utama["Total"].sum() if not df_utama.empty else 0
 avg_utama = df_utama["Total"].mean() if not df_utama.empty else 0
-h_val_map = dict(zip(df_utama["H"], df_utama["Total"])) if not df_utama.empty else {}
+h_val_map = dict(zip(df_utama_full["H"], df_utama_full["Total"])) if not df_utama_full.empty else {}
 
 max_row = df_utama.sort_values("Total", ascending=False).head(1) if not df_utama.empty else pd.DataFrame()
 puncak_h = format_h(int(max_row["H"].values[0])) if not max_row.empty else "-"
@@ -527,7 +747,7 @@ if p_banding:
 b1, b2, b3 = st.columns([0.92, 1.48, 1.25], gap="small")
 
 # ------------------------------------------
-# BLOK 1 (KIRI) — KPI + TAHUNAN + DARURAT + (CUACA LAUT) + TIPS
+# BLOK 1 (KIRI) — KPI + TAHUNAN + DARURAT + (CUACA LAUT)
 # ------------------------------------------
 with b1:
     if p_banding:
@@ -613,6 +833,7 @@ with b1:
             '</div>'
         )
 
+    rentang_ket = f"{format_h(h_start)} ({h_to_tgl(h_start)}) s.d. {format_h(h_end)} ({h_to_tgl(h_end)})"
     st.markdown(f"""
     <div class="panel">
         <div class="panel-hdr">RINGKASAN {p_utama}</div>
@@ -630,13 +851,13 @@ with b1:
                 </div>
             </div>
             <div style="font-size:9.5px;color:#64748b;text-align:center;margin-top:6px;">
-                Pantauan langsung H-7 (18 Des) s.d. H+12 (6 Jan)
+                Pantauan {rentang_ket}
             </div>
         </div>
     </div>
 
     <div class="panel">
-        <div class="panel-hdr">TOTAL TAHUNAN (3 PERIODE)</div>
+        <div class="panel-hdr">TOTAL TAHUNAN (PERIODE AKTIF)</div>
         <table class="tbl-th" style="margin-bottom:0;">{rows_th}</table>
     </div>
 
@@ -707,7 +928,7 @@ with b2:
             unsafe_allow_html=True,
         )
 
-    # KALENDER KEPADATAN (DESAIN AWAL — RAPI, BERWARNA, 1 KOTAK PUTIH)
+    # KALENDER KEPADATAN (DESAIN AWAL + EFEK BURAM DI LUAR RENTANG FILTER ADMIN)
     batas_bawah = avg_utama * 0.85
     batas_atas = avg_utama * 1.2
     if avg_utama > 0:
@@ -731,6 +952,7 @@ with b2:
         val = h_val_map.get(h)
         is_today = (h == h_hari_ini)
         is_sel = (h == sel_h)
+        in_range = (h_start <= h <= h_end)
 
         if val is None:
             chip_bg, chip_col = "#f1f5f9", "#64748b"
@@ -752,11 +974,15 @@ with b2:
         else:
             box_style = "border:1px solid #f1f5f9;background:#fff;"
 
+        dim_style = "" if in_range else "opacity:0.25;filter:grayscale(100%);"
+        if not in_range:
+            tip += " (Di luar rentang filter)"
+
         href = f"?tgl={h}" if not is_sel else "?"
         items_html += (
             f'<a href="{href}" target="_self" title="{tip}" '
             f'style="text-decoration:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;'
-            f'padding:3px 1px;border-radius:6px;{box_style}">'
+            f'padding:3px 1px;border-radius:6px;{box_style}{dim_style}">'
             f'<span style="font-size:10px;font-weight:800;color:#041c54;line-height:1.1;">{tgl_num}</span>'
             f'<span style="font-size:8px;font-weight:700;background:{chip_bg};color:{chip_col};'
             f'padding:1px 4px;border-radius:99px;margin-top:1px;line-height:1.1;">{lbl_h}</span>'
