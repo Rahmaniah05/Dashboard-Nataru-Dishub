@@ -123,7 +123,7 @@ st.markdown("""
         text-transform: uppercase; padding: 6px 10px;
         border-bottom: 1.5px solid #e2e8f0; text-align: left;
     }
-    .tbl-th td { padding: 6px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
+    .tbl-th td { padding: 6.5px 12px; border-bottom: 1px solid #f1f5f9; color: #041c54; }
     .tbl-th tr:last-child td { border-bottom: none; }
     .tbl-th .aktif { background: #fffbeb; font-weight: 800; }
 
