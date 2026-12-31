@@ -703,17 +703,18 @@ img_kiri = f'<img src="data:image/jpeg;base64,{logo_dishub_b64}" style="height:4
 img_kanan = f'<img src="data:image/jpeg;base64,{logo_aceh_b64}" style="height:40px;width:auto;border-radius:6px;background:#fff;padding:2px;display:block;">' if logo_aceh_b64 else ""
 ann_html = f'<div class="hdr-ann">📢 {announcement_txt.strip()}</div>' if announcement_txt.strip() else ""
 
-hdr_slot.markdown(f"""
-<div class="hdr-wrap">
-    {img_kiri}
-    <div class="hdr-center">
-        <div class="hdr-title">Informasi Arus Libur Tahun Baru {daftar_periode[0] if daftar_periode else ''}</div>
-        <div class="hdr-sub">Dishub Aceh • <span style="color:#f3d57a;font-weight:700;">Update: {last_str}</span></div>
-        {ann_html}
-    </div>
-    {img_kanan}
-</div>
-""", unsafe_allow_html=True)
+hdr_slot.markdown(
+    f'<div class="hdr-wrap">'
+    f'{img_kiri}'
+    f'<div class="hdr-center">'
+    f'<div class="hdr-title">Informasi Arus Libur Tahun Baru {daftar_periode[0] if daftar_periode else ""}</div>'
+    f'<div class="hdr-sub">Dishub Aceh • <span style="color:#f3d57a;font-weight:700;">Update: {last_str}</span></div>'
+    f'{ann_html}'
+    f'</div>'
+    f'{img_kanan}'
+    f'</div>',
+    unsafe_allow_html=True,
+)
 
 df_plot = df_all.copy()
 p_utama = daftar_periode[0] if len(daftar_periode) > 0 else None
